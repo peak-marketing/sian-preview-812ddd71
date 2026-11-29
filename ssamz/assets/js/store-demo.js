@@ -10,7 +10,7 @@ const DATA_VERSION = 4;
 const KEY = `ssamz_demo_v${DATA_VERSION}`;
 // 지금 사이트에서 옮긴 강사 자료(읽기 전용 원본, 2,922명). 브라우저 저장 공간에는 고친 강사·지운 강사 번호만 남긴다.
 // 자료 파일을 다시 만들면 BASE_VER 를 바꿔 브라우저가 새 파일을 받게 한다.
-const BASE_VER = '20261129';
+const BASE_VER = '20261129b';
 const BASE_URL = new URL(`../data/instructors.json?v=${BASE_VER}`, import.meta.url).href;
 const SKEY = 'ssamz_demo_session_v1';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -338,6 +338,19 @@ function fieldMatch(t, f) {
   return f.includes('·') && f.split('·').every((part) => joined.includes(part));
 }
 
+// 학년: 지금 사이트 규칙 그대로. 학교급 없이 4~6학년을 고르면 초등 대상 강사만,
+// 강사가 학년을 정해 두었으면 그 학년(학교급을 골랐으면 그 학교급의 학년)이 있어야 맞음
+const LEVEL_HEAD = { 초등: '초', 중등: '중', 고등: '고' };
+function gradeMatch(t, grade, audience) {
+  const g = String(grade)[0];
+  const head = LEVEL_HEAD[audience] || '';
+  if (!audience && Number(g) > 3 && !(t.audiences || []).includes('초등')) return false;
+  if ((!audience || head) && (t.grades || []).length) {
+    return t.grades.some((x) => x.endsWith(g) && (!head || x.startsWith(head)));
+  }
+  return true;
+}
+
 const KO = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
 const rankOf = (t) => (Number.isFinite(t.rank) ? t.rank : -1); // 새로 등록한 강사(-1)가 옮긴 강사보다 앞
 function sortList(list, sort, q = '') {
@@ -402,7 +415,7 @@ function instructorMailBody(t, head) {
 export const instructors = {
   // 지역: 그 지역을 고른 강사 + '전국' 강사 (전국 강사를 지역마다 중복해서 세지 않음)
   // cat: 분야(여러 분야 소속 포함) · group: 대표 분류만 (바로가기 'EBS강사·명사·전문 강사') · popular: 추천·인기
-  async list({ cat, group, q, field, mode, type, audience, region, job, jobq, featured, popular, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
+  async list({ cat, group, q, field, mode, type, audience, grade, region, job, jobq, featured, popular, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
     await ready();
     let list = db.instructors.filter(isPublic);
     if (cat) list = list.filter((t) => inCat(t, cat));
@@ -415,6 +428,7 @@ export const instructors = {
     if (mode) list = list.filter((t) => (t.modes || []).includes(mode));
     if (type) list = list.filter((t) => (t.types || []).includes(type));
     if (audience) list = list.filter((t) => (t.audiences || []).includes(audience));
+    if (grade) list = list.filter((t) => gradeMatch(t, grade, audience));
     if (region) list = list.filter((t) => (t.regions || []).some((r) => r === region || r === '전국'));
     if (str(q)) { const m = makeMatcher(q); list = list.filter((t) => m(hayOf(t))); }
     return paginate(sortList(list, sort, q), page, size);

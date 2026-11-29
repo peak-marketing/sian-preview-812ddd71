@@ -1,13 +1,13 @@
 import { initPage, $, $$, esc, param, setParams, ICON, emptyHTML, catLabel } from './layout.js';
 import { instructors } from './store.js';
-import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, MODES, AUDIENCES, REGIONS, JOB_GROUPS, QUICK_TABS, ROW_CATS, SORTS, DEFAULT_SORT, PAGE_SIZE, SITE } from './constants.js';
+import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, MODES, AUDIENCES, GRADES, FILTER_CAT_ORDER, REGIONS, JOB_GROUPS, QUICK_TABS, ROW_CATS, SORTS, DEFAULT_SORT, PAGE_SIZE, SITE } from './constants.js';
 import { icard, miniCard, roundPerson } from './components.js';
 
 // 지금 사이트 강사찾기와 같은 구성: 분류 줄 · 추천 명사 · 검색칸 · 조건 단추 · 바로가기 다섯 칸 · 결과(더보기)
 const state = {
   q: param('q') || '', jobq: param('jobq') || '', job: param('job') || '',
   type: param('type') || '', mode: param('mode') || '', cat: param('cat') || '', field: param('field') || '',
-  aud: param('aud') || '', region: param('region') || '',
+  aud: param('aud') || '', grade: param('grade') || '', region: param('region') || '',
   group: param('group') || '', popular: param('popular') === '1' || param('featured') === '1',
   sort: param('sort') || DEFAULT_SORT, limit: PAGE_SIZE,
 };
@@ -19,6 +19,7 @@ state.cat = ok(state.cat, CATEGORIES.map((c) => c.id));
 state.group = ok(state.group, CATEGORIES.map((c) => c.id));
 state.field = ok(state.field, FIELDS);
 state.aud = ok(state.aud, AUDIENCES);
+state.grade = ok(state.grade, GRADES);
 state.region = ok(state.region, REGIONS.slice(1));
 if (!SORTS.some((s) => s.id === state.sort)) state.sort = DEFAULT_SORT;
 
@@ -43,18 +44,19 @@ function syncControls() {
   });
   $$('.sort-group [data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
   $('#sort-note').hidden = state.sort !== 'lecture';
+  $('#grade-row').hidden = state.aud === '일반';
 }
 
 async function update() {
   setParams({
     q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
-    aud: state.aud, region: state.region, group: state.group, popular: state.popular ? '1' : '', featured: '',
+    aud: state.aud, grade: state.aud === '일반' ? '' : state.grade, region: state.region, group: state.group, popular: state.popular ? '1' : '', featured: '',
     sort: state.sort === DEFAULT_SORT ? '' : state.sort,
   });
   syncControls();
   const res = await instructors.list({
     q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
-    audience: state.aud, region: state.region, group: state.group, popular: state.popular, sort: state.sort, page: 1, size: state.limit,
+    audience: state.aud, grade: state.aud === '일반' ? '' : state.grade, region: state.region, group: state.group, popular: state.popular, sort: state.sort, page: 1, size: state.limit,
   });
   const label = state.popular ? '추천·인기 강사' : state.group || state.cat ? catLabel(state.group || state.cat) : '강사·멘토';
   $('#result-count').innerHTML = `총 <b>${res.total.toLocaleString()}</b>명의 ${esc(label)}${state.region ? `<small>${esc(state.region)} + 전국 출강 강사</small>` : ''}`;
@@ -102,10 +104,11 @@ function renderFinder() {
       <div class="chip-box">
         ${row('수업 유형', chips('type', LESSON_TYPES))}
         ${row('수업 방식', chips('mode', MODES))}
-        ${row('분야', chips('cat', CATEGORIES))}
+        ${row('분야', chips('cat', FILTER_CAT_ORDER.map((id) => CATEGORIES.find((c) => c.id === id))))}
         ${row('강연 분야', chips('field', FIELD_GROUPS[1].items))}
         ${row('멘토링 분야', chips('field', FIELD_GROUPS[0].items), ' data-more hidden')}
         ${row('학교급·대상', chips('aud', AUDIENCES))}
+        ${row('학년', chips('grade', GRADES), ' id="grade-row"')}
         <div class="chip-row"><span>지역</span><div class="inline" style="justify-content:space-between">
           <label class="sr-only" for="region">지역</label><select class="input" id="region"><option value="">전체 지역</option>${REGIONS.slice(1).map((r) => `<option${r === state.region ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>
           <button type="button" class="btn btn-primary btn-sm" data-apply>${ICON.search} 조건으로 검색</button></div></div>
@@ -165,7 +168,7 @@ function renderFinder() {
     $$('[data-more]').forEach((r) => { r.hidden = !open; });
   });
   $('#reset').addEventListener('click', () => {
-    Object.assign(state, { q: '', jobq: '', job: '', type: '', mode: '', cat: '', field: '', aud: '', region: '', group: '', popular: false, sort: DEFAULT_SORT, limit: PAGE_SIZE });
+    Object.assign(state, { q: '', jobq: '', job: '', type: '', mode: '', cat: '', field: '', aud: '', grade: '', region: '', group: '', popular: false, sort: DEFAULT_SORT, limit: PAGE_SIZE });
     ['#q', '#jobq', '#job', '#region'].forEach((s) => { $(s).value = ''; });
     update();
   });
@@ -180,7 +183,7 @@ async function main() {
   if (param('focus') === '1') {
     $('#q').focus();
     window.scrollTo({ top: $('#filter-panel').getBoundingClientRect().top + window.scrollY - 90 });
-  } else if (state.cat || state.group || state.popular || state.q || state.field || state.region || state.type || state.mode || state.aud || state.job) {
+  } else if (state.cat || state.group || state.popular || state.q || state.field || state.region || state.type || state.mode || state.aud || state.grade || state.job) {
     scrollToResults();
   }
 }

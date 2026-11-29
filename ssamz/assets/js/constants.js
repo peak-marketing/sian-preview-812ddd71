@@ -86,6 +86,12 @@ export const MODES = [
 
 export const AUDIENCES = ['초등', '중등', '고등', '일반', '교사', '학부모', '기업 임직원'];
 
+// 강사찾기 '학년' 줄 (지금 사이트와 같음). 학교급을 '일반'으로 고르면 숨긴다
+export const GRADES = ['1학년', '2학년', '3학년', '4학년', '5학년', '6학년'];
+
+// 강사찾기 '분야' 단추 순서 (지금 사이트와 같음)
+export const FILTER_CAT_ORDER = ['job', 'ebs', 'self', 'legal', 'celeb'];
+
 export const REGIONS = ['전국', '서울', '경기', '강원', '충청', '전라', '경북', '경남', '대구', '부산', '울산', '제주'];
 
 export const EXPERIENCES = ['1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
