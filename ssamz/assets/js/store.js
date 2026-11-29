@@ -14,4 +14,6 @@ export const lectures = impl.lectures;
 export const members = impl.members;
 export const mails = impl.mails;
 export const stats = impl.stats;
+export const favorites = impl.favorites;
+export const videos = impl.videos;
 export const demo = impl.demo;

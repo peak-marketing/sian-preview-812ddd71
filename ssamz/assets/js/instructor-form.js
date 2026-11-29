@@ -1,6 +1,6 @@
 // 강사 프로필 입력 칸. 강사 본인 등록(apply.html)과 관리자 수정(admin.html)이 같이 쓴다.
 // 손님 기획 메모(11/27): "강사등록신청 양식에 강사 소개 양식의 내용이 모두 적용되도록" → 입력 칸 = 강사 소개 화면에 나오는 칸
-import { CATEGORIES, FIELD_GROUPS, LESSON_TYPES, EXPERIENCES, MODES, REGIONS, AUDIENCES, INSTRUCTOR_STATUS } from './constants.js';
+import { CATEGORIES, FIELD_GROUPS, LESSON_TYPES, EXPERIENCES, MODES, REGIONS, AUDIENCES, INSTRUCTOR_STATUS, JOB_GROUPS } from './constants.js';
 import { esc, avatarHTML, resizeImage, toast, $ } from './layout.js';
 
 const has = (list, v) => (list || []).includes(v);
@@ -31,7 +31,8 @@ export function instructorFormHTML(t = {}, { admin = false, contact = {}, email 
     <div class="form-grid" style="margin-top:22px">
       <div class="field"><label for="f-name">이름(활동명)<span class="req">*</span></label><input class="input" id="f-name" name="name" autocomplete="name" value="${esc(t.name)}"></div>
       <div class="field"><label for="f-edu">학력</label><input class="input" id="f-edu" name="education" placeholder="예: 교육학 석사" value="${esc(t.education)}"></div>
-      <div class="field span-2"><span class="label" id="f-cat-label">강사 분류<span class="req">*</span></span>
+      <div class="field"><label for="f-job">직업군</label><select class="input" id="f-job" name="jobGroup"><option value="">고르기</option>${JOB_GROUPS.map((j) => `<option${j === t.jobGroup ? ' selected' : ''}>${esc(j)}</option>`).join('')}</select></div>
+      <div class="field span-2"><span class="label" id="f-cat-label">분야(강사 유형)<span class="req">*</span></span>
         <div class="toggles" role="radiogroup" aria-labelledby="f-cat-label">${toggles('category', CATEGORIES, t.category || '', 'radio')}</div></div>
       <div class="field span-2"><label for="f-title">소속·직책<span class="req">*</span></label><input class="input" id="f-title" name="title" placeholder="예: 고등학교 국어 교사, 게임 회사 기획 팀장" value="${esc(t.title)}"></div>
       <div class="field span-2"><label for="f-headline">한 줄 소개</label><input class="input" id="f-headline" name="headline" maxlength="60" placeholder="예: 개념부터 기출까지, 국어 실력을 단단하게" value="${esc(t.headline)}"></div>
@@ -119,7 +120,7 @@ export function bindInstructorForm(form, t = {}) {
     const fd = new FormData(form);
     const data = {
       name: fd.get('name'), category: fd.get('category') || '', title: fd.get('title'), headline: fd.get('headline'),
-      education: fd.get('education'), fields: fd.getAll('fields'), topics: fd.get('topics'), types: fd.getAll('types'),
+      education: fd.get('education'), jobGroup: fd.get('jobGroup'), fields: fd.getAll('fields'), topics: fd.get('topics'), types: fd.getAll('types'),
       modes: fd.getAll('modes'), regions: fd.getAll('regions'), audiences: fd.getAll('audiences'),
       experience: fd.get('experience'), availability: fd.get('availability'),
       career: fd.get('career'), books: fd.get('books'), video: fd.get('video'), photo, agree: fd.get('agree') === 'on',

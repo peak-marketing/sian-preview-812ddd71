@@ -11,8 +11,6 @@ function busy(form, on) {
 
 async function loginPage(root) {
   root.innerHTML = `
-    <h1>로그인</h1>
-    <p class="lead">SSAMZ PRO 계정으로 로그인하세요.</p>
     <form class="panel stack" id="login-form" novalidate>
       <div class="field"><label for="email">이메일</label><input class="input" id="email" name="email" type="email" autocomplete="email" required></div>
       <div class="field"><label for="password">비밀번호</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
@@ -38,8 +36,6 @@ async function loginPage(root) {
 async function signupPage(root) {
   let role = param('role') === 'instructor' ? 'instructor' : 'client';
   root.innerHTML = `
-    <h1>회원가입</h1>
-    <p class="lead">강사를 찾는 학교·기관·기업은 고객사로, 강의하실 분은 강사로 가입해 주세요.</p>
     <form class="panel stack" id="signup-form" novalidate>
       <div class="field"><span class="label" id="role-label">가입 구분</span>
         <div class="seg" role="radiogroup" aria-labelledby="role-label" style="display:flex">
@@ -118,7 +114,6 @@ function newPasswordForm(root, email = '') {
 async function resetPage(root) {
   if (param('step') === 'new') { newPasswordForm(root); return; }
   root.innerHTML = `
-    <h1>비밀번호 찾기</h1>
     <p class="lead">가입하신 이메일로 비밀번호를 다시 정하는 링크를 보내 드립니다.</p>
     <form class="panel stack" id="reset-form" novalidate>
       <div class="field"><label for="email">이메일</label><input class="input" id="email" name="email" type="email" autocomplete="email"></div>

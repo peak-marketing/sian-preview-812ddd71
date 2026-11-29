@@ -1,138 +1,180 @@
-import { initPage, $, esc, param, setParams, ICON, emptyHTML, catLabel } from './layout.js';
+import { initPage, $, $$, esc, param, setParams, ICON, emptyHTML, catLabel } from './layout.js';
 import { instructors } from './store.js';
-import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, AUDIENCES, REGIONS, SORTS } from './constants.js';
-import { instCard, pagerHTML } from './components.js';
+import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, MODES, AUDIENCES, REGIONS, JOB_GROUPS, QUICK_TABS, SORTS, PAGE_SIZE, SITE } from './constants.js';
+import { icard, miniCard, roundPerson } from './components.js';
 
-// 손님 기획 메모(11/27): 분류 5가지가 모두 걸러져야 하고, 수업 유형·대상(학교급)·지역으로도 찾을 수 있어야 함
+// 지금 사이트 강사찾기와 같은 구성: 분류 줄 · 추천 명사 · 검색칸 · 조건 단추 · 바로가기 다섯 칸 · 결과(더보기)
 const state = {
-  cat: param('cat') || '',
-  q: param('q') || '',
-  field: param('field') || '',
-  type: param('type') || '',
-  aud: param('aud') || '',
-  region: param('region') || '',
-  online: param('online') === '1',
-  sort: param('sort') || 'recommended',
-  page: Number(param('page')) || 1,
+  q: param('q') || '', jobq: param('jobq') || '', job: param('job') || '',
+  type: param('type') || '', mode: param('mode') || '', cat: param('cat') || '', field: param('field') || '',
+  aud: param('aud') || '', region: param('region') || '', featured: param('featured') === '1',
+  sort: param('sort') || 'recommended', limit: PAGE_SIZE,
 };
-if (!CATEGORIES.some((c) => c.id === state.cat)) state.cat = '';
-if (!FIELDS.includes(state.field)) state.field = '';
-if (!LESSON_TYPES.includes(state.type)) state.type = '';
-if (!AUDIENCES.includes(state.aud)) state.aud = '';
-if (!REGIONS.slice(1).includes(state.region)) state.region = '';
+const ok = (v, list) => (list.includes(v) ? v : '');
+state.job = ok(state.job, JOB_GROUPS);
+state.type = ok(state.type, LESSON_TYPES);
+state.mode = ok(state.mode, MODES.map((m) => m.id));
+state.cat = ok(state.cat, CATEGORIES.map((c) => c.id));
+state.field = ok(state.field, FIELDS);
+state.aud = ok(state.aud, AUDIENCES);
+state.region = ok(state.region, REGIONS.slice(1));
 if (!SORTS.some((s) => s.id === state.sort)) state.sort = 'recommended';
 
-function query(over = {}) {
-  const s = { ...state, ...over };
-  const sp = new URLSearchParams();
-  if (s.cat) sp.set('cat', s.cat);
-  if (s.q) sp.set('q', s.q);
-  if (s.field) sp.set('field', s.field);
-  if (s.type) sp.set('type', s.type);
-  if (s.aud) sp.set('aud', s.aud);
-  if (s.region) sp.set('region', s.region);
-  if (s.online) sp.set('online', '1');
-  if (s.sort !== 'recommended') sp.set('sort', s.sort);
-  if (s.page > 1) sp.set('page', s.page);
-  const qs = sp.toString();
-  return `instructors.html${qs ? `?${qs}` : ''}`;
+const chips = (key, items) => items.map((it) => {
+  const v = typeof it === 'string' ? it : it.id;
+  const l = typeof it === 'string' ? it : it.label;
+  return `<button type="button" class="chip" data-key="${key}" data-val="${esc(v)}" aria-pressed="${state[key] === v}">${esc(l)}</button>`;
+}).join('');
+const row = (label, html, extra = '') => `<div class="chip-row"${extra}><span>${label}</span><div class="chips">${html}</div></div>`;
+
+function scrollToResults() {
+  const el = $('#result-head');
+  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
 }
 
-const opt = (v, cur, label = v) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
-
-async function update(scroll = false) {
-  setParams({
-    cat: state.cat, q: state.q, field: state.field, type: state.type, aud: state.aud, region: state.region,
-    online: state.online ? '1' : '', sort: state.sort === 'recommended' ? '' : state.sort, page: state.page > 1 ? state.page : '',
+function syncControls() {
+  $$('.chip[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(state[b.dataset.key] === b.dataset.val)));
+  $$('.quick-tabs [data-tab]').forEach((b) => {
+    const t = QUICK_TABS.find((x) => x.id === b.dataset.tab);
+    const on = t.featured ? state.featured && !state.cat : t.cat ? state.cat === t.cat && !state.featured : !state.cat && !state.featured;
+    b.setAttribute('aria-pressed', String(on));
   });
-  const [counts, res] = await Promise.all([
-    instructors.counts(),
-    instructors.list({
-      cat: state.cat, q: state.q, field: state.field, type: state.type, audience: state.aud, region: state.region,
-      mode: state.online ? 'online' : '', sort: state.sort, page: state.page,
-    }),
-  ]);
-  state.page = res.page;
+  $$('.sort-group [data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
+}
 
-  const tabs = [{ id: '', label: '전체', n: counts.all }, ...CATEGORIES.map((c) => ({ id: c.id, label: c.label, n: counts[c.id] || 0 }))];
-  $('#cat-tabs').innerHTML = tabs.map((t) => `<a href="${query({ cat: t.id, page: 1 })}" data-cat="${t.id}"${t.id === state.cat ? ' aria-current="page"' : ''}>${esc(t.label)}<small>${t.n}</small></a>`).join('');
-
-  const filtered = state.q || state.field || state.type || state.aud || state.region || state.online;
-  $('#result-count').innerHTML = `${esc(state.cat ? catLabel(state.cat) : '전체 강사')} <b>${res.total}</b>명${state.region ? ` <span class="muted">(${esc(state.region)} + 전국 출강 강사)</span>` : ''}${filtered ? ' <button type="button" class="text-btn" id="clear-filters">조건 지우기</button>' : ''}`;
-
+async function update() {
+  setParams({
+    q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
+    aud: state.aud, region: state.region, featured: state.featured ? '1' : '', sort: state.sort === 'recommended' ? '' : state.sort,
+  });
+  syncControls();
+  const res = await instructors.list({
+    q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
+    audience: state.aud, region: state.region, featured: state.featured, sort: state.sort, page: 1, size: state.limit,
+  });
+  const label = state.featured ? '추천·인기 강사' : state.cat ? `${catLabel(state.cat)}` : '강사·멘토';
+  $('#result-count').innerHTML = `총 <b>${res.total.toLocaleString()}</b>명의 ${esc(label)}${state.region ? `<small>${esc(state.region)} + 전국 출강 강사</small>` : ''}`;
   $('#results').innerHTML = res.items.length
-    ? `<div class="inst-grid">${res.items.map((t) => instCard(t, { showCat: !state.cat })).join('')}</div>`
-    : emptyHTML('조건에 맞는 강사가 없습니다', '검색어를 줄이거나 조건을 바꿔 보세요. 원하는 강사를 대신 찾아 드릴 수도 있습니다.',
-      '<a class="btn btn-primary" href="request.html?type=find">강사 찾아 달라고 요청하기</a>');
-  $('#pager').innerHTML = pagerHTML(res.page, res.pages, (p) => query({ page: p }));
+    ? `<div class="icard-grid">${res.items.map((t) => icard(t)).join('')}</div>`
+    : emptyHTML('조건에 맞는 강사가 없습니다', '조건을 줄이거나 바꿔 보세요. 원하는 강사를 1일 이내에 대신 찾아 드릴 수도 있습니다.',
+      '<a class="btn btn-primary" href="request.html?type=find">1일 섭외 요청하기</a>');
+  const left = res.total - res.items.length;
+  $('#more').innerHTML = left > 0 ? `<button type="button" class="btn btn-outline" id="more-btn">더보기 (${left.toLocaleString()}명 남음)</button>` : '';
+  $('#more-btn')?.addEventListener('click', () => { state.limit += PAGE_SIZE; update(); });
+}
 
-  $('#clear-filters')?.addEventListener('click', () => {
-    Object.assign(state, { q: '', field: '', type: '', aud: '', region: '', online: false, page: 1 });
-    ['#q', '#field', '#type', '#aud', '#region'].forEach((s) => { $(s).value = ''; });
-    $('#online').checked = false;
+async function renderTop() {
+  // 위쪽: 분류마다 강사 4명 + '분야별 검색'
+  const lists = await Promise.all(CATEGORIES.map((c) => instructors.list({ cat: c.id, size: 4 })));
+  $('#mentor-rows').innerHTML = CATEGORIES.map((c, i) => (lists[i].items.length ? `
+    <div class="mentor-row">
+      <div class="sec-head"><h2>${esc(c.label)}</h2><a class="more" href="instructors.html?cat=${c.id}" data-cat-jump="${c.id}">분야별 검색</a></div>
+      <div class="mini-grid">${lists[i].items.map((t) => miniCard(t)).join('')}</div>
+    </div>` : '')).join('');
+  const feat = await instructors.list({ cat: 'celeb', featured: true, size: 8 });
+  $('#featured').innerHTML = feat.items.length
+    ? `<section class="featured-box"><h2>추천 명사</h2><div class="round-people">${feat.items.map((t) => roundPerson(t)).join('')}</div></section>`
+    : '';
+  $$('[data-cat-jump]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    Object.assign(state, { cat: a.dataset.catJump, featured: false, limit: PAGE_SIZE });
+    update().then(scrollToResults);
+  }));
+}
+
+function renderFinder() {
+  $('#finder').innerHTML = `
+    <section class="filter-panel" id="filter-panel" aria-label="강사 검색 조건">
+      <form class="filter-inputs" id="search-form" role="search">
+        <div class="search-box">${ICON.search}<label class="sr-only" for="q">강사명, 강연 제목·주제, 키워드</label><input class="input input-round" id="q" type="search" placeholder="강사명, 강연 제목·주제, 키워드" value="${esc(state.q)}"></div>
+        <label class="sr-only" for="jobq">직업명</label><input class="input input-round" id="jobq" placeholder="직업명 (예: 교수, 작가, 의사)" value="${esc(state.jobq)}">
+        <label class="sr-only" for="job">직업분류</label><select class="input input-round" id="job"><option value="">직업분류 · 전체</option>${JOB_GROUPS.map((j) => `<option${j === state.job ? ' selected' : ''}>${esc(j)}</option>`).join('')}</select>
+        <button class="btn btn-primary" type="submit">${ICON.search} 검색</button>
+      </form>
+      <div class="chip-box">
+        ${row('수업 유형', chips('type', LESSON_TYPES))}
+        ${row('수업 방식', chips('mode', MODES))}
+        ${row('분야', chips('cat', CATEGORIES))}
+        ${row('강연 분야', chips('field', FIELD_GROUPS[1].items))}
+        ${row('멘토링 분야', chips('field', FIELD_GROUPS[0].items), ' data-more hidden')}
+        ${row('학교급·대상', chips('aud', AUDIENCES))}
+        <div class="chip-row"><span>지역</span><div class="inline" style="justify-content:space-between">
+          <label class="sr-only" for="region">지역</label><select class="input" id="region"><option value="">전체 지역</option>${REGIONS.slice(1).map((r) => `<option${r === state.region ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>
+          <button type="button" class="btn btn-primary btn-sm" data-apply>${ICON.search} 조건으로 검색</button></div></div>
+      </div>
+      <div class="quick-tabs">${QUICK_TABS.map((t) => `<button type="button" data-tab="${t.id}" aria-pressed="false">${esc(t.label)}</button>`).join('')}</div>
+      <div class="filter-foot">
+        <button type="button" class="more-toggle" id="more-toggle" aria-expanded="false">${ICON.sliders} 더 자세한 조건 펼치기</button>
+        <div class="actions"><button type="button" class="btn btn-outline btn-sm" id="reset">${ICON.refresh} 초기화</button><button type="button" class="btn btn-primary btn-sm" data-apply>${ICON.search} 필터 적용 검색</button></div>
+      </div>
+    </section>
+    <div class="notice-pink">
+      <p>${ICON.users} <b>플랫폼에 없는 강사</b>라도 전국 전문 네트워크 리서치를 통해 <b>1일 이내에 섭외 가능 여부</b>를 통보해 드립니다. (입시설명회 · 진로박람회 등 대규모 행사도 가능)</p>
+      <div class="right"><a class="btn btn-primary btn-sm" href="request.html?type=find">1일 섭외 요청하기</a><span class="phone">${ICON.phone} ${SITE.phone}</span></div>
+    </div>
+    <div class="result-head" id="result-head">
+      <p class="count" id="result-count" aria-live="polite"></p>
+      <div class="sort-group">${SORTS.map((s) => `<button type="button" data-sort="${s.id}" aria-pressed="false">${s.label}</button>`).join('')}</div>
+    </div>
+    <div id="results"></div>
+    <div class="more-wrap" id="more"></div>`;
+
+  $('#search-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    Object.assign(state, { q: $('#q').value.trim(), jobq: $('#jobq').value.trim(), job: $('#job').value, limit: PAGE_SIZE });
+    update().then(scrollToResults);
+  });
+  $('#finder').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip[data-key]');
+    if (chip) {
+      const k = chip.dataset.key;
+      state[k] = state[k] === chip.dataset.val ? '' : chip.dataset.val;
+      if (k === 'cat') state.featured = false;
+      state.limit = PAGE_SIZE;
+      update();
+      return;
+    }
+    const tab = e.target.closest('.quick-tabs [data-tab]');
+    if (tab) {
+      const t = QUICK_TABS.find((x) => x.id === tab.dataset.tab);
+      Object.assign(state, { cat: t.cat || '', featured: !!t.featured, limit: PAGE_SIZE });
+      update();
+      return;
+    }
+    const s = e.target.closest('[data-sort]');
+    if (s) { state.sort = s.dataset.sort; update(); return; }
+    if (e.target.closest('[data-apply]')) {
+      Object.assign(state, { q: $('#q').value.trim(), jobq: $('#jobq').value.trim(), job: $('#job').value, region: $('#region').value, limit: PAGE_SIZE });
+      update().then(scrollToResults);
+    }
+  });
+  $('#region').addEventListener('change', (e) => { state.region = e.target.value; state.limit = PAGE_SIZE; update(); });
+  $('#job').addEventListener('change', (e) => { state.job = e.target.value; state.limit = PAGE_SIZE; update(); });
+  $('#more-toggle').addEventListener('click', (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    e.currentTarget.innerHTML = `${ICON.sliders} ${open ? '자세한 조건 접기' : '더 자세한 조건 펼치기'}`;
+    $$('[data-more]').forEach((r) => { r.hidden = !open; });
+  });
+  $('#reset').addEventListener('click', () => {
+    Object.assign(state, { q: '', jobq: '', job: '', type: '', mode: '', cat: '', field: '', aud: '', region: '', featured: false, sort: 'recommended', limit: PAGE_SIZE });
+    ['#q', '#jobq', '#job', '#region'].forEach((s) => { $(s).value = ''; });
     update();
   });
-  if (scroll) window.scrollTo({ top: $('#finder').getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+  // 멘토링 분야로 들어온 주소면 접힌 줄을 펼쳐 둔다
+  if (state.field && FIELD_GROUPS[0].items.includes(state.field)) $('#more-toggle').click();
 }
 
 async function main() {
-  await initPage('instructors');
-  $('#finder').innerHTML = `
-    <nav class="cat-tabs" id="cat-tabs" aria-label="강사 분류"></nav>
-    <form class="filters" id="filters" role="search">
-      <div class="search-box">${ICON.search}<label class="sr-only" for="q">검색어</label><input class="input" id="q" name="q" type="search" placeholder="이름, 과목, 강의 주제, 경력으로 찾기" value="${esc(state.q)}"></div>
-      <label class="sr-only" for="field">분야</label>
-      <select class="input" id="field"><option value="">분야 전체</option>${FIELD_GROUPS.map((g) => `<optgroup label="${esc(g.label)}">${g.items.map((f) => opt(f, state.field)).join('')}</optgroup>`).join('')}</select>
-      <label class="sr-only" for="sort">정렬</label>
-      <select class="input" id="sort">${SORTS.map((s) => opt(s.id, state.sort, s.label)).join('')}</select>
-      <button class="btn btn-primary" type="submit">검색</button>
-    </form>
-    <div class="filters filters-more">
-      <label class="sr-only" for="type">수업 유형</label>
-      <select class="input input-sm" id="type"><option value="">수업 유형 전체</option>${LESSON_TYPES.map((x) => opt(x, state.type)).join('')}</select>
-      <label class="sr-only" for="aud">대상</label>
-      <select class="input input-sm" id="aud"><option value="">대상 전체</option>${AUDIENCES.map((x) => opt(x, state.aud)).join('')}</select>
-      <label class="sr-only" for="region">출강 지역</label>
-      <select class="input input-sm" id="region"><option value="">지역 전체</option>${REGIONS.slice(1).map((x) => opt(x, state.region)).join('')}</select>
-      <label class="check"><input type="checkbox" id="online"${state.online ? ' checked' : ''}> 원격 화상 가능</label>
-    </div>
-    <p class="result-meta" id="result-count" aria-live="polite"></p>
-    <div id="results"></div>
-    <div id="pager"></div>
-    <div class="find-cta">
-      <div><b>찾는 강사가 없으신가요?</b><p>원하는 조건을 남겨 주시면 SSAMZ PRO가 맞는 강사를 찾아 연락드립니다.</p></div>
-      <a class="btn btn-outline" href="request.html?type=find">강사 찾아 달라고 요청하기</a>
-    </div>`;
-
-  $('#filters').addEventListener('submit', (e) => {
-    e.preventDefault();
-    state.q = $('#q').value.trim();
-    state.page = 1;
-    update();
-  });
-  const bindSelect = (sel, key) => $(sel).addEventListener('change', (e) => { state[key] = e.target.value; state.page = 1; update(); });
-  bindSelect('#field', 'field');
-  bindSelect('#sort', 'sort');
-  bindSelect('#type', 'type');
-  bindSelect('#aud', 'aud');
-  bindSelect('#region', 'region');
-  $('#online').addEventListener('change', (e) => { state.online = e.target.checked; state.page = 1; update(); });
-  $('#cat-tabs').addEventListener('click', (e) => {
-    const a = e.target.closest('a[data-cat]');
-    if (!a) return;
-    e.preventDefault();
-    state.cat = a.dataset.cat;
-    state.page = 1;
-    update();
-  });
-  $('#pager').addEventListener('click', (e) => {
-    const a = e.target.closest('a[data-page]');
-    if (!a) return;
-    e.preventDefault();
-    state.page = Number(a.dataset.page);
-    update(true);
-  });
-  await update();
+  await initPage('mentors');
+  renderFinder();
+  await Promise.all([renderTop(), update()]);
+  if (param('focus') === '1') {
+    $('#q').focus();
+    window.scrollTo({ top: $('#filter-panel').getBoundingClientRect().top + window.scrollY - 90 });
+  } else if (state.cat || state.q || state.field || state.region || state.type || state.mode || state.aud || state.job) {
+    scrollToResults();
+  }
 }
 
 main();

@@ -31,9 +31,9 @@ async function main() {
   const instructorId = param('instructor');
 
   if (!user) {
-    gate(root, '섭외 요청은 고객사 회원이 할 수 있습니다',
-      '학교·기관·기업 담당자라면 1분이면 가입할 수 있습니다.<br>가입하거나 로그인하면 이 화면으로 돌아옵니다.',
-      `<a class="btn btn-primary" href="${signupUrl('client')}">고객사 회원가입</a><a class="btn btn-outline" href="${loginUrl()}">로그인</a>`);
+    gate(root, '로그인이 필요합니다',
+      '내 정보와 신청 내역을 안전하게 확인하려면 로그인해 주세요.<br>학교·기관·기업 담당자는 고객사 회원으로 1분이면 가입할 수 있습니다.',
+      `<a class="btn btn-primary" href="${loginUrl()}">로그인 / 회원가입</a><a class="btn btn-outline" href="${signupUrl('client')}">고객사 회원가입</a>`);
     return;
   }
   if (user.role !== 'client') {
@@ -77,7 +77,7 @@ async function main() {
       <div class="form-section">
         <h2>강연 정보</h2>
         <div class="form-grid">
-          <div class="field span-2"><label for="title">강연 주제·행사명<span class="req">*</span></label><input class="input" id="title" name="title" placeholder="예: 2학년 진로 특강, 학부모 연수"></div>
+          <div class="field span-2"><label for="title">강연 주제·행사명<span class="req">*</span></label><input class="input" id="title" name="title" placeholder="예: 2학년 진로 특강, 학부모 연수" value="${param('ask') === '1' && picked ? esc(`${picked.name} 강사 수업 문의`) : ''}"></div>
           <div class="field"><label for="audience">대상</label><select class="input" id="audience" name="audience"><option value="">고르기</option>${AUDIENCES.map((a) => `<option>${esc(a)}</option>`).join('')}<option>기타</option></select></div>
           <div class="field"><label for="headcount">예상 인원</label><input class="input" id="headcount" name="headcount" inputmode="numeric" placeholder="예: 120"></div>
           <div class="field"><label for="date">희망 날짜<span class="req">*</span></label><input class="input" type="date" id="date" name="date" min="${todayStr()}">

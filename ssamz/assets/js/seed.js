@@ -68,9 +68,20 @@ const PEOPLE = [
   ['legal', '이서담', '장애인 인식개선 교육 강사', '다름을 이해하는 시간', ['소통', '교육'], '장애인 인식개선 교육\n함께 사는 사회 이야기', '현) 장애인 인식개선 교육 강사\n사회복지사', '', 'both', ['전국'], ['초등', '중등', '고등', '기업 임직원'], 0],
 ];
 
-// 분야 이름을 지금 목록(constants.js FIELD_GROUPS)에 맞춘다
-const FIX = { 'AI·신기술': '4차산업·AI', '역사·인문': '인문학', '경제·재테크': '경제', '미래사회·트렌드': '사회환경' };
-const TYPES = { ebs: ['강의형', '질의응답형', '교과연계형'], job: ['강의형', '체험형'], celeb: ['강의형'], self: ['강의형', '체험형'], legal: ['강의형'] };
+// 분야·지역·대상 이름을 지금 목록(constants.js)에 맞춘다
+const FIX = { '역사·인문': '인문학', '경제·재테크': '경제', '미래사회·트렌드': '사회환경', '입시·면접': '진학멘토링', '4차산업·AI': 'AI·신기술' };
+const REGION_FIX = { '경기·인천': '경기', '충청·대전·세종': '충청', '전라·광주': '전라', '경상·대구·부산·울산': '경남' };
+const AUD_FIX = { '대학·일반': '일반' };
+const TYPES = { ebs: ['강의형'], job: ['강의형', '체험형'], celeb: ['강의형'], self: ['강의형', '체험형'], legal: ['강의형'] };
+const TOUR = ['윤지아', '장현우', '강도현', '황태민']; // 현장 탐방형도 되는 직업인
+const JOB = {
+  정우진: '정보통신 연구개발직 및 공학기술직', 김나래: '보건·의료직', 이준혁: '경찰·소방·교도직', 박소연: '예술·디자인·방송직',
+  최민호: '정보통신 연구개발직 및 공학기술직', 윤지아: '보건·의료직', 장현우: '기계 설치·정비·생산직', 서예린: '예술·디자인·방송직',
+  황태민: '제조 연구개발직 및 공학기술직', 조은비: '법률직', 강도현: '음식 서비스직', 안유나: '예술·디자인·방송직',
+  고은정: '사회복지·종교직', 홍성민: '인문·사회과학 연구직', 마서진: '자연·생명과학 연구직', 표지민: '인문·사회과학 연구직',
+  우성진: '스포츠·레크리에이션직', 길현수: '자연·생명과학 연구직', 석예은: '예술·디자인·방송직', 민하은: '보건·의료직',
+  권태호: '예술·디자인·방송직', 조하늘: '자연·생명과학 연구직', 서민경: '사회복지·종교직', 오정택: '경영·행정·사무직',
+};
 const EXP = ['1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'];
 const EDU = { 한서윤: '국어교육 학사', 문태오: '교육학 석사', 고은정: '심리학 박사', 백승호: '교육학 박사', 황태민: '기계공학 박사', 백지은: '교육학 석사' };
 
@@ -83,12 +94,15 @@ const EXTRA = [
 ];
 
 function makeInstructor(id, r, i, extra = {}) {
-  const [category, name, title, headline, rawFields, topics, career, books, mode, regions, audiences, featured] = r;
+  const [category, name, title, headline, rawFields, topics, career, books, mode, rawRegions, rawAudiences, featured] = r;
   const fields = rawFields.map((f) => FIX[f] || f);
+  const regions = rawRegions.map((x) => REGION_FIX[x] || x);
+  const audiences = rawAudiences.map((x) => AUD_FIX[x] || x);
   return {
     id, userId: extra.user || null, category, name, title, headline, fields, topics, career, books,
     modes: MODE[mode], regions, audiences, photo: '', video: '',
-    types: TYPES[category] || ['강의형'], education: EDU[name] || '',
+    types: TOUR.includes(name) ? ['강의형', '체험형', '탐방형'] : (TYPES[category] || ['강의형']),
+    jobGroup: JOB[name] || '교육직', education: EDU[name] || '',
     experience: topics ? EXP[(i * 3 + 2) % EXP.length] : '',
     availability: ['평일 오후, 토요일 오전', '평일 전일', ''][i % 3],
     status: extra.status || 'approved', visible: extra.visible ?? true,
@@ -129,9 +143,18 @@ export function buildSeed() {
   const requests = [
     { id: 'r1', userId: 'u2', type: 'instructor', instructorId: byName('한서윤').id, instructorName: '한서윤', findDetail: '', title: '수능 국어 공부법 특강', audience: '고등', headcount: '200', date: ymd(11), dateTbd: false, time: '오후 2시, 90분', region: '서울', place: '본교 강당', mode: 'offline', budget: '협의', message: '1·2학년 대상으로 겨울방학 전에 국어 공부법 특강을 하고 싶습니다. 질의응답 시간도 넣어 주세요.', ...contact(U.u2), status: 'progress', adminMemo: '강사 일정 가능 확인, 강사료 회신 대기', createdAt: iso(-3, 10), updatedAt: iso(-2, 15), history: [{ at: iso(-3, 10), status: 'received' }, { at: iso(-2, 15), status: 'progress' }] },
     { id: 'r2', userId: 'u2', type: 'find', instructorId: null, instructorName: '', findDetail: '고등학생 자녀를 둔 학부모에게 진로·입시 흐름을 쉽게 설명해 줄 강사를 찾습니다.', title: '학부모 대상 자녀 진로 연수', audience: '학부모', headcount: '80', date: '', dateTbd: true, time: '저녁 7시', region: '서울', place: '온라인', mode: 'online', budget: '50만원 이내', message: '', ...contact(U.u2), status: 'received', adminMemo: '', createdAt: iso(-1, 16), updatedAt: iso(-1, 16), history: [{ at: iso(-1, 16), status: 'received' }] },
-    { id: 'r3', userId: 'u4', type: 'instructor', instructorId: byName('정우진').id, instructorName: '정우진', findDetail: '', title: '게임 기획자 직업 특강', audience: '중등', headcount: '120', date: ymd(-6), dateTbd: false, time: '오전 10시', region: '경기·인천', place: '시청각실', mode: 'offline', budget: '협의', message: '진로 체험 주간 특강입니다.', ...contact(U.u4), status: 'done', adminMemo: '강의 완료, 학교 만족도 좋음', createdAt: iso(-20, 9), updatedAt: iso(-6, 18), history: [{ at: iso(-20, 9), status: 'received' }, { at: iso(-18, 11), status: 'progress' }, { at: iso(-6, 18), status: 'done' }] },
-    { id: 'r4', userId: 'u5', type: 'find', instructorId: null, instructorName: '', findDetail: '영유아 부모 대상 애착·대화법 연수가 가능한 명사급 강사', title: '영유아 부모 연수 강사', audience: '학부모', headcount: '150', date: '', dateTbd: true, time: '', region: '충청·대전·세종', place: '교육지원청 대강당', mode: 'either', budget: '협의', message: '', ...contact(U.u5), status: 'received', adminMemo: '', createdAt: iso(0, 9), updatedAt: iso(0, 9), history: [{ at: iso(0, 9), status: 'received' }] },
+    { id: 'r3', userId: 'u4', type: 'instructor', instructorId: byName('정우진').id, instructorName: '정우진', findDetail: '', title: '게임 기획자 직업 특강', audience: '중등', headcount: '120', date: ymd(-6), dateTbd: false, time: '오전 10시', region: '경기', place: '시청각실', mode: 'offline', budget: '협의', message: '진로 체험 주간 특강입니다.', ...contact(U.u4), status: 'done', adminMemo: '강의 완료, 학교 만족도 좋음', createdAt: iso(-20, 9), updatedAt: iso(-6, 18), history: [{ at: iso(-20, 9), status: 'received' }, { at: iso(-18, 11), status: 'progress' }, { at: iso(-6, 18), status: 'done' }] },
+    { id: 'r4', userId: 'u5', type: 'find', instructorId: null, instructorName: '', findDetail: '영유아 부모 대상 애착·대화법 연수가 가능한 명사급 강사', title: '영유아 부모 연수 강사', audience: '학부모', headcount: '150', date: '', dateTbd: true, time: '', region: '충청', place: '교육지원청 대강당', mode: 'either', budget: '협의', message: '', ...contact(U.u5), status: 'received', adminMemo: '', createdAt: iso(0, 9), updatedAt: iso(0, 9), history: [{ at: iso(0, 9), status: 'received' }] },
   ];
+  // 섭외문의 목록이 비어 보이지 않게 예시 몇 건 더 (지금 사이트의 예시 제목)
+  [['AI와 미래 직업 특강', '서울', 'progress', 'u4', 12], ['학습 동기와 자기주도학습', '경기', 'received', 'u5', 9], ['자녀와 소통하는 부모교육', '부산', 'done', 'u4', 25],
+    ['기후환경과 지속가능한 미래', '서울', 'progress', 'u5', 7], ['디지털 시대의 진로 탐색', '경기', 'done', 'u4', 30], ['청소년 인문학 강연', '전국', 'received', 'u5', 2]]
+    .forEach(([title, region, status, uid, ago], k) => {
+      const hist = [{ at: iso(-ago, 10), status: 'received' }];
+      if (status !== 'received') hist.push({ at: iso(-ago + 1, 15), status: 'progress' });
+      if (status === 'done') hist.push({ at: iso(-ago + 5, 17), status: 'done' });
+      requests.push({ id: `r${11 + k}`, userId: uid, type: 'find', instructorId: null, instructorName: '', findDetail: `${title} 강사를 찾습니다.`, title, audience: '', headcount: '', date: '', dateTbd: true, time: '', region, place: '', mode: 'either', budget: '', message: '', ...contact(U[uid]), status, adminMemo: '', createdAt: iso(-ago, 10), updatedAt: iso(-ago, 10), history: hist });
+    });
 
   const lec = (id, title, who, clientId, day, time, minutes, extra = {}) => {
     const t = byName(who);
@@ -158,5 +181,5 @@ export function buildSeed() {
     { id: 'm3', kind: '강사 등록', to: ['waah02@hanmail.net'], subject: '[SSAMZ PRO] 새 강사 등록 신청: 이도경 (직업 전문가)', body: '새 강사 등록 신청이 들어왔습니다. 관리자 화면에서 확인 후 승인해 주세요.\n\n이름: 이도경\n분류: 직업 전문가\n소속·직책: 진로 교육 강사', at: iso(-5, 13) },
   ];
 
-  return { v: 2, seq: 500, users, instructors, contacts, requests, lectures, lectureLinks, mails };
+  return { v: 3, seq: 500, users, instructors, contacts, requests, lectures, lectureLinks, mails, favorites: { u2: [instructors[0].id, instructors[12].id] } };
 }

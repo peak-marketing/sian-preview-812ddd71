@@ -3,10 +3,10 @@
 // 권한 검사(누가 무엇을 볼 수 있는지)도 운영 때 Supabase 보안 규칙(RLS)과 똑같이 맞춘다.
 import { buildSeed } from './seed.js';
 import { CONFIG } from './config.js';
-import { CATEGORIES, PAGE_SIZE, REQUEST_MODES } from './constants.js';
+import { CATEGORIES, PAGE_SIZE, REQUEST_MODES, REGIONS } from './constants.js';
 
 // 예시 자료 모양이 바뀌면 번호를 올린다 (예전 자료가 남은 브라우저도 새 예시로 시작)
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 const KEY = `ssamz_demo_v${DATA_VERSION}`;
 const SKEY = 'ssamz_demo_session_v1';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -273,7 +273,7 @@ function pickEditable(d) {
     category: d.category, name: str(d.name), title: str(d.title), headline: str(d.headline),
     fields: arr(d.fields), topics: str(d.topics), career: str(d.career), books: str(d.books),
     modes: arr(d.modes), regions: arr(d.regions), audiences: arr(d.audiences), types: arr(d.types),
-    education: str(d.education), experience: str(d.experience), availability: str(d.availability),
+    jobGroup: str(d.jobGroup), education: str(d.education), experience: str(d.experience), availability: str(d.availability),
     photo: d.photo || '', video: lineList(d.video).join('\n'),
   };
 }
@@ -286,10 +286,13 @@ function instructorMailBody(t, head) {
 
 export const instructors = {
   // 지역: 그 지역을 고른 강사 + '전국' 강사 (전국 강사를 지역마다 중복해서 세지 않음)
-  async list({ cat, q, field, mode, type, audience, region, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
+  async list({ cat, q, field, mode, type, audience, region, job, jobq, featured, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
     load();
     let list = db.instructors.filter(isPublic);
     if (cat) list = list.filter((t) => t.category === cat);
+    if (featured) list = list.filter((t) => t.featured);
+    if (job) list = list.filter((t) => t.jobGroup === job);
+    if (str(jobq)) list = list.filter((t) => norm([t.title, t.jobGroup].join(' ')).includes(norm(jobq)));
     if (field) list = list.filter((t) => (t.fields || []).includes(field));
     if (mode) list = list.filter((t) => (t.modes || []).includes(mode));
     if (type) list = list.filter((t) => (t.types || []).includes(type));
@@ -307,11 +310,20 @@ export const instructors = {
     return c;
   },
 
-  // 첫 화면 '대표 강사 영상': 공개 + 추천 강사 중 영상 주소가 있는 강사
+  // '대표 강사 영상': 공개 + 추천 강사 중 영상 주소가 있는 강사
   async featuredVideos(limit = 8) {
     load();
     const list = db.instructors.filter((t) => isPublic(t) && t.featured && str(t.video));
     return clone(sortList(list, 'recommended').slice(0, limit));
+  },
+
+  // 강사맵: 지역마다 강사 수. '전국' 강사는 따로 세어 지역마다 겹쳐 더하지 않는다 (지금 사이트의 숫자 중복 문제)
+  async regionCounts() {
+    load();
+    const pub = db.instructors.filter(isPublic);
+    const counts = {};
+    REGIONS.slice(1).forEach((r) => { counts[r] = pub.filter((t) => (t.regions || []).includes(r)).length; });
+    return { counts, nationwide: pub.filter((t) => (t.regions || []).includes('전국')).length, total: pub.length };
   },
 
   // 공개된 강사, 또는 본인·관리자만 볼 수 있다. 연락처는 들어 있지 않다.
@@ -439,7 +451,7 @@ export const instructors = {
         id, userId: null, category: CATEGORIES.some((c) => c.id === r.category) ? r.category : defaultCategory,
         name, title: str(r.title), headline: str(r.headline), fields: arr(r.fields), topics: str(r.topics),
         career: str(r.career), books: str(r.books), modes: arr(r.modes).length ? arr(r.modes) : ['offline'],
-        regions: arr(r.regions), audiences: arr(r.audiences), types: arr(r.types),
+        regions: arr(r.regions), audiences: arr(r.audiences), types: arr(r.types), jobGroup: str(r.jobGroup),
         education: str(r.education), experience: str(r.experience), availability: str(r.availability),
         photo: '', video: videos.join('\n'),
         status: 'approved', visible: !!visible, featured: false, order: null, source: 'import', rejectReason: '',
@@ -455,6 +467,39 @@ export const instructors = {
 
 // ── 섭외 요청 ───────────────────────────────────────
 export const requests = {
+  // 이용 문의 (이용안내 > 이용 문의): 로그인한 회원 누구나. 관리자 섭외 요청 목록에 '이용 문의'로 들어간다
+  async contact({ title, message, contactPhone }) {
+    const u = requireUser();
+    need(title, '문의 제목을 입력해 주세요.');
+    need(message, '문의 내용을 입력해 주세요.');
+    const r = {
+      id: nid('r'), userId: u.id, type: 'contact', instructorId: null, instructorName: '', findDetail: '',
+      title: str(title), audience: '', headcount: '', date: '', dateTbd: true, time: '', region: '', place: '', mode: 'either',
+      budget: '', message: str(message), org: u.org || '', contactName: u.name, contactPhone: str(contactPhone) || u.phone, contactEmail: u.email,
+      status: 'received', adminMemo: '', createdAt: now(), updatedAt: now(), history: [{ at: now(), status: 'received' }],
+    };
+    db.requests.unshift(r);
+    sendMail(adminEmail(), `[SSAMZ PRO] 이용 문의: ${r.title} (${r.org || r.contactName})`,
+      `이용 문의가 들어왔습니다.\n\n보낸 사람: ${r.contactName} / ${r.contactPhone} / ${r.contactEmail}\n제목: ${r.title}\n\n${r.message}\n\n관리자 화면에서 확인하기: ${siteUrl('admin.html#requests')}`, '이용 문의');
+    save();
+    return clone(r);
+  },
+
+  // 섭외문의 신청목록: 누구나 보는 목록이라 개인정보(기관·담당자·연락처)는 빼고 준다
+  async publicList({ status, q } = {}) {
+    load();
+    const u = me();
+    let list = db.requests.filter((r) => r.type !== 'contact');
+    if (status) list = list.filter((r) => r.status === status);
+    if (str(q)) list = list.filter((r) => norm([r.title, r.region, r.instructorName, r.audience].join(' ')).includes(norm(q)));
+    list = list.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return list.map((r) => ({
+      id: r.id, title: r.title, kind: r.type === 'find' ? (r.audience ? `${r.audience} 대상` : '강사 추천 요청') : `${r.instructorName} 강사`,
+      date: r.dateTbd ? '' : r.date, region: r.region, place: r.place, budget: r.budget, createdAt: r.createdAt, status: r.status,
+      mine: !!u && (u.role === 'admin' || r.userId === u.id),
+    }));
+  },
+
   async create(data) {
     const u = requireUser(['client']);
     const type = data.type === 'find' ? 'find' : 'instructor';
@@ -621,6 +666,55 @@ export const lectures = {
     delete db.lectureLinks[id];
     save();
     return true;
+  },
+};
+
+// ── 관심 강사 ───────────────────────────────────────
+export const favorites = {
+  async ids() {
+    load();
+    const u = me();
+    return u ? clone((db.favorites || {})[u.id] || []) : [];
+  },
+  async toggle(instructorId) {
+    const u = requireUser();
+    db.favorites = db.favorites || {};
+    const list = db.favorites[u.id] || [];
+    const on = !list.includes(instructorId);
+    db.favorites[u.id] = on ? [...list, instructorId] : list.filter((x) => x !== instructorId);
+    save();
+    return on;
+  },
+  async list() {
+    const u = requireUser();
+    const ids = (db.favorites || {})[u.id] || [];
+    return clone(ids.map((id) => db.instructors.find((t) => t.id === id)).filter((t) => t && isPublic(t)));
+  },
+};
+
+// ── 강사영상: 강사 소개·인터뷰 영상 + 공개로 정한 화상강의 녹화 ─────
+export const videos = {
+  async list({ q, job, kind } = {}) {
+    load();
+    const out = [];
+    db.instructors.filter(isPublic).forEach((t) => {
+      lineList(t.video).forEach((url, i) => out.push({
+        id: `${t.id}-v${i}`, kind: 'intro', url, instructorId: t.id, name: t.name, title: t.title, category: t.category,
+        jobGroup: t.jobGroup || '', label: `${t.name}(${t.title}) 강사 영상`, date: String(t.updatedAt || '').slice(0, 10),
+      }));
+    });
+    db.lectures.filter((l) => l.recordingPublic && (db.lectureLinks[l.id] || {}).recordingUrl).forEach((l) => {
+      const t = db.instructors.find((x) => x.id === l.instructorId);
+      out.push({
+        id: `${l.id}-rec`, kind: 'replay', url: db.lectureLinks[l.id].recordingUrl, instructorId: l.instructorId, name: l.instructorName,
+        title: t?.title || '', category: t?.category || '', jobGroup: t?.jobGroup || '', label: `${l.title} 수업 다시보기`, date: l.date,
+      });
+    });
+    let list = out;
+    if (kind) list = list.filter((v) => v.kind === kind);
+    if (job) list = list.filter((v) => v.jobGroup === job);
+    if (str(q)) list = list.filter((v) => norm([v.label, v.name, v.title].join(' ')).includes(norm(q)));
+    return list.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   },
 };
 

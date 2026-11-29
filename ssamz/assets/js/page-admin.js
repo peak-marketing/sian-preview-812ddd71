@@ -55,7 +55,7 @@ function requestTable(list) {
       <td class="nowrap muted">${esc(fmtDay(r.createdAt))}</td>
       <td><b>${esc(r.org || '-')}</b><br><span class="muted">${esc(r.contactName)}</span></td>
       <td>${esc(r.title)}</td>
-      <td class="nowrap">${r.type === 'find' ? '<span class="muted">찾아 주세요</span>' : esc(r.instructorName)}</td>
+      <td class="nowrap">${r.type === 'find' ? '<span class="muted">찾아 주세요</span>' : r.type === 'contact' ? '<span class="muted">이용 문의</span>' : esc(r.instructorName)}</td>
       <td class="nowrap">${r.dateTbd ? '협의' : esc(fmtDate(r.date))}</td>
       <td class="nowrap">${esc(modeLabel(r.mode))}</td>
       <td>${statusHTML('request', r.status)}</td>
@@ -87,8 +87,8 @@ async function homeView() {
     ${title('요약', '새로 들어온 요청과 확인할 일을 모아 봅니다.')}
     ${isDemo ? '<p class="note note-brand" style="margin-bottom:20px">미리보기: 여기서 바꾼 내용은 이 브라우저에만 저장됩니다. 위쪽 띠의 ‘처음 상태로’를 누르면 예시 자료로 돌아갑니다.</p>' : ''}
     <div class="stat-grid">
-      <button type="button" class="stat" data-go="requests" data-status="received"><b>${s.received}</b><span>새 섭외 요청 (접수)</span></button>
-      <button type="button" class="stat" data-go="requests" data-status="progress"><b>${s.progress}</b><span>진행 중인 섭외</span></button>
+      <button type="button" class="stat" data-go="requests" data-status="received"><b>${s.received}</b><span>새 문의 (문의등록)</span></button>
+      <button type="button" class="stat" data-go="requests" data-status="progress"><b>${s.progress}</b><span>스케줄 체크 중</span></button>
       <button type="button" class="stat" data-go="instructors" data-status="pending"><b>${s.pending}</b><span>승인 대기 강사</span></button>
       <button type="button" class="stat" data-go="lectures"><b>${s.upcoming}</b><span>다가오는 화상강의</span></button>
     </div>
@@ -299,12 +299,13 @@ const HEADERS = {
   video: ['영상주소', '영상', '유튜브', '영상링크', '인터뷰수업영상', '인터뷰수업영상참고자료링크', 'video'],
   phone: ['연락처', '휴대폰', '전화', '전화번호', '핸드폰', 'phone'],
   email: ['이메일', '메일', 'email', 'e-mail'],
+  jobGroup: ['직업군', '직업분류', '직업군분류', 'jobGroup'],
   fee: ['희망강사비', '강사비', '강사료', 'fee'],
 };
 const LABEL = {
   name: '이름', category: '분류', title: '소속·직책', headline: '한 줄 소개', fields: '분야', topics: '강의 주제', career: '주요 경력',
   books: '저서·교재', types: '수업 유형', modes: '수업 방식', regions: '출강 지역', audiences: '대상', education: '학력',
-  experience: '학교 강의 경력', availability: '수업 가능 요일·시간', video: '영상 주소', phone: '연락처', email: '이메일', fee: '희망 강사비',
+  experience: '학교 강의 경력', availability: '수업 가능 요일·시간', video: '영상 주소', phone: '연락처', email: '이메일', fee: '희망 강사비', jobGroup: '직업군',
 };
 const LIST_KEYS = ['fields', 'regions', 'audiences', 'types'];
 const DEMO_LIMIT = 300;
