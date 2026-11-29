@@ -1,24 +1,26 @@
 import { initPage, $, $$, esc, param, setParams, ICON, emptyHTML, catLabel } from './layout.js';
 import { instructors } from './store.js';
-import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, MODES, AUDIENCES, REGIONS, JOB_GROUPS, QUICK_TABS, SORTS, PAGE_SIZE, SITE } from './constants.js';
+import { CATEGORIES, FIELD_GROUPS, FIELDS, LESSON_TYPES, MODES, AUDIENCES, REGIONS, JOB_GROUPS, QUICK_TABS, ROW_CATS, SORTS, DEFAULT_SORT, PAGE_SIZE, SITE } from './constants.js';
 import { icard, miniCard, roundPerson } from './components.js';
 
 // 지금 사이트 강사찾기와 같은 구성: 분류 줄 · 추천 명사 · 검색칸 · 조건 단추 · 바로가기 다섯 칸 · 결과(더보기)
 const state = {
   q: param('q') || '', jobq: param('jobq') || '', job: param('job') || '',
   type: param('type') || '', mode: param('mode') || '', cat: param('cat') || '', field: param('field') || '',
-  aud: param('aud') || '', region: param('region') || '', featured: param('featured') === '1',
-  sort: param('sort') || 'recommended', limit: PAGE_SIZE,
+  aud: param('aud') || '', region: param('region') || '',
+  group: param('group') || '', popular: param('popular') === '1' || param('featured') === '1',
+  sort: param('sort') || DEFAULT_SORT, limit: PAGE_SIZE,
 };
 const ok = (v, list) => (list.includes(v) ? v : '');
 state.job = ok(state.job, JOB_GROUPS);
 state.type = ok(state.type, LESSON_TYPES);
 state.mode = ok(state.mode, MODES.map((m) => m.id));
 state.cat = ok(state.cat, CATEGORIES.map((c) => c.id));
+state.group = ok(state.group, CATEGORIES.map((c) => c.id));
 state.field = ok(state.field, FIELDS);
 state.aud = ok(state.aud, AUDIENCES);
 state.region = ok(state.region, REGIONS.slice(1));
-if (!SORTS.some((s) => s.id === state.sort)) state.sort = 'recommended';
+if (!SORTS.some((s) => s.id === state.sort)) state.sort = DEFAULT_SORT;
 
 const chips = (key, items) => items.map((it) => {
   const v = typeof it === 'string' ? it : it.id;
@@ -36,23 +38,25 @@ function syncControls() {
   $$('.chip[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(state[b.dataset.key] === b.dataset.val)));
   $$('.quick-tabs [data-tab]').forEach((b) => {
     const t = QUICK_TABS.find((x) => x.id === b.dataset.tab);
-    const on = t.featured ? state.featured && !state.cat : t.cat ? state.cat === t.cat && !state.featured : !state.cat && !state.featured;
+    const on = t.popular ? state.popular && !state.group : t.group ? state.group === t.group && !state.popular : !state.group && !state.popular;
     b.setAttribute('aria-pressed', String(on));
   });
   $$('.sort-group [data-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
+  $('#sort-note').hidden = state.sort !== 'lecture';
 }
 
 async function update() {
   setParams({
     q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
-    aud: state.aud, region: state.region, featured: state.featured ? '1' : '', sort: state.sort === 'recommended' ? '' : state.sort,
+    aud: state.aud, region: state.region, group: state.group, popular: state.popular ? '1' : '', featured: '',
+    sort: state.sort === DEFAULT_SORT ? '' : state.sort,
   });
   syncControls();
   const res = await instructors.list({
     q: state.q, jobq: state.jobq, job: state.job, type: state.type, mode: state.mode, cat: state.cat, field: state.field,
-    audience: state.aud, region: state.region, featured: state.featured, sort: state.sort, page: 1, size: state.limit,
+    audience: state.aud, region: state.region, group: state.group, popular: state.popular, sort: state.sort, page: 1, size: state.limit,
   });
-  const label = state.featured ? '추천·인기 강사' : state.cat ? `${catLabel(state.cat)}` : '강사·멘토';
+  const label = state.popular ? '추천·인기 강사' : state.group || state.cat ? catLabel(state.group || state.cat) : '강사·멘토';
   $('#result-count').innerHTML = `총 <b>${res.total.toLocaleString()}</b>명의 ${esc(label)}${state.region ? `<small>${esc(state.region)} + 전국 출강 강사</small>` : ''}`;
   $('#results').innerHTML = res.items.length
     ? `<div class="icard-grid">${res.items.map((t) => icard(t)).join('')}</div>`
@@ -64,20 +68,24 @@ async function update() {
 }
 
 async function renderTop() {
-  // 위쪽: 분류마다 강사 4명 + '분야별 검색'
-  const lists = await Promise.all(CATEGORIES.map((c) => instructors.list({ cat: c.id, size: 4 })));
-  $('#mentor-rows').innerHTML = CATEGORIES.map((c, i) => (lists[i].items.length ? `
+  // 위쪽: 지금 사이트처럼 세 줄(EBS스타강사·직업전문가·명사)에 4명씩 + '분야별 검색'
+  const cats = CATEGORIES.filter((c) => ROW_CATS.includes(c.id));
+  const lists = await Promise.all(cats.map((c) => instructors.list({ cat: c.id, size: 8 })));
+  $('#mentor-rows').innerHTML = cats.map((c, i) => (lists[i].items.length ? `
     <div class="mentor-row">
       <div class="sec-head"><h2>${esc(c.label)}</h2><a class="more" href="instructors.html?cat=${c.id}" data-cat-jump="${c.id}">분야별 검색</a></div>
-      <div class="mini-grid">${lists[i].items.map((t) => miniCard(t)).join('')}</div>
+      <div class="mini-grid">${lists[i].items.slice(0, 4).map((t) => miniCard(t)).join('')}</div>
     </div>` : '')).join('');
+  // 추천 명사: 관리자가 추천으로 정한 명사, 없으면 지금 사이트처럼 명사 줄의 5~8번째
   const feat = await instructors.list({ cat: 'celeb', featured: true, size: 8 });
-  $('#featured').innerHTML = feat.items.length
-    ? `<section class="featured-box"><h2>추천 명사</h2><div class="round-people">${feat.items.map((t) => roundPerson(t)).join('')}</div></section>`
+  const celebRow = lists[cats.findIndex((c) => c.id === 'celeb')]?.items || [];
+  const people = feat.items.length ? feat.items : celebRow.slice(4, 8);
+  $('#featured').innerHTML = people.length
+    ? `<section class="featured-box"><h2>추천 명사</h2><div class="round-people">${people.map((t) => roundPerson(t)).join('')}</div></section>`
     : '';
   $$('[data-cat-jump]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
-    Object.assign(state, { cat: a.dataset.catJump, featured: false, limit: PAGE_SIZE });
+    Object.assign(state, { cat: a.dataset.catJump, group: '', popular: false, limit: PAGE_SIZE });
     update().then(scrollToResults);
   }));
 }
@@ -116,6 +124,7 @@ function renderFinder() {
       <p class="count" id="result-count" aria-live="polite"></p>
       <div class="sort-group">${SORTS.map((s) => `<button type="button" data-sort="${s.id}" aria-pressed="false">${s.label}</button>`).join('')}</div>
     </div>
+    <p class="sort-note muted" id="sort-note" hidden>강연 주제의 가나다순입니다. 검색어와 맞는 주제를 먼저 보고, 주제를 등록하지 않은 강사는 뒤에 둡니다.</p>
     <div id="results"></div>
     <div class="more-wrap" id="more"></div>`;
 
@@ -129,7 +138,6 @@ function renderFinder() {
     if (chip) {
       const k = chip.dataset.key;
       state[k] = state[k] === chip.dataset.val ? '' : chip.dataset.val;
-      if (k === 'cat') state.featured = false;
       state.limit = PAGE_SIZE;
       update();
       return;
@@ -137,7 +145,7 @@ function renderFinder() {
     const tab = e.target.closest('.quick-tabs [data-tab]');
     if (tab) {
       const t = QUICK_TABS.find((x) => x.id === tab.dataset.tab);
-      Object.assign(state, { cat: t.cat || '', featured: !!t.featured, limit: PAGE_SIZE });
+      Object.assign(state, { group: t.group || '', popular: !!t.popular, limit: PAGE_SIZE });
       update();
       return;
     }
@@ -157,7 +165,7 @@ function renderFinder() {
     $$('[data-more]').forEach((r) => { r.hidden = !open; });
   });
   $('#reset').addEventListener('click', () => {
-    Object.assign(state, { q: '', jobq: '', job: '', type: '', mode: '', cat: '', field: '', aud: '', region: '', featured: false, sort: 'recommended', limit: PAGE_SIZE });
+    Object.assign(state, { q: '', jobq: '', job: '', type: '', mode: '', cat: '', field: '', aud: '', region: '', group: '', popular: false, sort: DEFAULT_SORT, limit: PAGE_SIZE });
     ['#q', '#jobq', '#job', '#region'].forEach((s) => { $(s).value = ''; });
     update();
   });
@@ -172,7 +180,7 @@ async function main() {
   if (param('focus') === '1') {
     $('#q').focus();
     window.scrollTo({ top: $('#filter-panel').getBoundingClientRect().top + window.scrollY - 90 });
-  } else if (state.cat || state.q || state.field || state.region || state.type || state.mode || state.aud || state.job) {
+  } else if (state.cat || state.group || state.popular || state.q || state.field || state.region || state.type || state.mode || state.aud || state.job) {
     scrollToResults();
   }
 }

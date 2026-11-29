@@ -11,10 +11,13 @@ export function todayStr() {
 const href = (t) => `instructor.html?id=${encodeURIComponent(t.id)}`;
 const regionText = (t) => ((t.regions || []).includes('전국') ? '전국' : (t.regions || []).slice(0, 2).join('·') || '협의');
 
+// 줄 카드에 쓰는 직책 (지금 사이트: 직책이 따로 있으면 직책, 없으면 소속·직업)
+const roleOf = (t) => t.position || t.title;
+
 // 첫 화면 가로 넘김 카드: 이름·소속, 분야, 사진은 오른쪽 아래
 export function hcard(t) {
   return `<a class="hcard" href="${href(t)}">
-    <div class="top"><span class="name">${esc(t.name)}</span><span class="title">${esc(t.title)}</span></div>
+    <div class="top"><span class="name">${esc(t.name)}</span><span class="title">${esc(roleOf(t))}</span></div>
     <p class="tags">${esc((t.fields || []).slice(0, 3).join(' · '))}</p>
     ${avatarHTML(t, 'md')}
   </a>`;
@@ -22,7 +25,7 @@ export function hcard(t) {
 
 // 강사찾기 위쪽 분류 줄의 작은 카드
 export function miniCard(t) {
-  return `<a class="mini-card" href="${href(t)}">${avatarHTML(t, 'sm')}<div><p class="name">${esc(t.name)}</p><p class="title">${esc(t.title)}</p></div></a>`;
+  return `<a class="mini-card" href="${href(t)}">${avatarHTML(t, 'sm')}<div><p class="name">${esc(t.name)}</p><p class="title">${esc(roleOf(t))}</p></div></a>`;
 }
 
 export function roundPerson(t) {
@@ -34,7 +37,7 @@ export function icard(t) {
   const cat = catOf(t.category) || { badge: '', tone: 'gray' };
   const isNew = Date.now() - new Date(t.createdAt).getTime() < 21 * 86400000;
   const hasVideo = linesOf(t.video).length > 0;
-  const tags = (t.fields || []).slice(0, 3);
+  const tags = ((t.tags || []).length ? t.tags : t.fields || []).slice(0, 3); // 지금 사이트처럼 태그 앞 3개
   return `<a class="icard" href="${href(t)}">
     <div class="badges"><span class="badge badge-dark">${modeBadge(t.modes)}</span><span class="badge badge-${cat.tone}">${esc(cat.badge)}</span>${hasVideo ? `<span class="badge badge-pink">${ICON.video} 영상</span>` : ''}</div>
     ${isNew ? '<span class="badge badge-sun new">NEW</span>' : ''}
@@ -49,7 +52,7 @@ export function icard(t) {
 // 원격화상강의 카드: 줌 링크는 참여 기관·담당 강사·관리자에게만 보인다
 export function lectureCard(l, { admin = false } = {}) {
   const past = l.date < todayStr();
-  const who = l.instructorId
+  const who = l.instructorId && l.instructorPublic !== false
     ? `<a href="instructor.html?id=${encodeURIComponent(l.instructorId)}">${esc(l.instructorName)}</a>`
     : esc(l.instructorName || '강사 미정');
   const manage = admin ? `<a class="btn btn-outline btn-sm" href="admin.html#lectures/${encodeURIComponent(l.id)}">강의 관리</a>` : '';

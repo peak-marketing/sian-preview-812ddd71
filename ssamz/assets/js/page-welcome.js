@@ -1,8 +1,8 @@
-import { initPage, $, $$, esc, ICON, youtubeId, linesOf } from './layout.js';
+import { initPage, $, $$, esc, ICON, isPlayable, mediaHTML, linesOf } from './layout.js';
 import { instructors } from './store.js';
 
-// 'SSAMZ PRO 이야기' 화면. 지금 사이트의 강사 단체 사진(실제 유명인 사진)은 쓰지 않고,
-// 관리자가 강사 프로필에 넣은 유튜브 영상을 '강사 이름을 누르면 영상 재생' 방식으로 보여 준다.
+// 'SSAMZ PRO 이야기' 화면. 지금 사이트의 강사 단체 사진(합성 홍보 그림) 대신,
+// 강사 프로필의 소개영상(EBSi 소개영상·유튜브)을 '강사 이름을 누르면 영상 재생' 방식으로 보여 준다.
 const WHY = [
   [ICON.users, '검증된 강사 네트워크', 'EBS 스타강사, 현직 직업인, 대학 재학생 멘토, 교수·진로진학 전문가까지 폭넓은 강사진을 보유하고 있습니다.'],
   [ICON.search, '예산에 맞춘 정밀 매칭', '학교의 예산 범위와 수업 목표를 먼저 확인하고, 그 안에서 가장 적합한 강사를 제안합니다.'],
@@ -16,24 +16,25 @@ const STEPS = [
   [ICON.calcheck, '수업 진행·사후 관리', '일정 조율과 줌 화상강의 개설까지 지원하고, 수업 후 결과 보고와 강사비 정산을 마칩니다.'],
 ];
 
-function frame(id, name) {
-  return `<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(name)} 영상" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+function frame(url, t, autoplay = false) {
+  return mediaHTML(url, { title: `${t.name} 영상`, poster: t.photo, autoplay });
 }
 
 function fillPanel(panel, people) {
   const caption = panel.dataset.caption;
-  const withVideo = people.map((t) => ({ t, id: youtubeId(linesOf(t.video)[0]) })).filter((x) => x.id);
+  const withVideo = people.map((t) => ({ t, url: linesOf(t.video).find(isPlayable) })).filter((x) => x.url);
   const chipsFor = (list, playable) => list.map((x, i) => (playable
-    ? `<button type="button" data-vid="${x.id}" data-name="${esc(x.t.name)}" aria-pressed="${i === 0}">▶ ${esc(x.t.name)} · ${esc((x.t.fields || [])[0] || x.t.title)}</button>`
+    ? `<button type="button" data-vid="${i}" aria-pressed="${i === 0}">▶ ${esc(x.t.name)} · ${esc((x.t.fields || [])[0] || x.t.title)}</button>`
     : `<a class="badge badge-peach" style="height:30px; padding:0 12px; font-size:12.5px" href="instructor.html?id=${encodeURIComponent(x.t.id)}">${esc(x.t.name)} · ${esc((x.t.fields || [])[0] || x.t.title)}</a>`)).join('');
   if (withVideo.length) {
-    panel.innerHTML = `<div class="stage has-video" id="${panel.dataset.rep}-stage">${frame(withVideo[0].id, withVideo[0].t.name)}</div>
+    panel.innerHTML = `<div class="stage has-video" id="${panel.dataset.rep}-stage">${frame(withVideo[0].url, withVideo[0].t)}</div>
       <div class="caption"><b>${esc(caption)}</b><small>(강사 클릭 시 소개영상이 재생됩니다)</small><div class="chips">${chipsFor(withVideo, true)}</div></div>`;
     panel.addEventListener('click', (e) => {
       const b = e.target.closest('[data-vid]');
       if (!b) return;
       $$('[data-vid]', panel).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('.stage', panel).innerHTML = frame(b.dataset.vid, b.dataset.name);
+      const x = withVideo[Number(b.dataset.vid)];
+      $('.stage', panel).innerHTML = frame(x.url, x.t, true);
     });
   } else {
     const bg = panel.dataset.rep === 'ebs' ? 'classroom.jpg' : 'captain.jpg';
@@ -48,17 +49,14 @@ async function main() {
   $('#process-grid').innerHTML = STEPS.map(([ic, h, p], i) => `<div class="process-card"><div class="top"><small>STEP ${i + 1}</small>${ic}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
   $('#cta-ic').innerHTML = ICON.award.replace('width="16" height="16"', 'width="30" height="30"');
 
-  const [ebs, celeb, vids] = await Promise.all([
+  const [ebs, celeb, ebsVids, celebVids] = await Promise.all([
     instructors.list({ cat: 'ebs', size: 5 }),
     instructors.list({ cat: 'celeb', size: 5 }),
-    instructors.featuredVideos(10),
+    instructors.featuredVideos(5, 'ebs'),
+    instructors.featuredVideos(5, 'celeb'),
   ]);
-  const pick = (cat, fallback) => {
-    const v = vids.filter((t) => t.category === cat);
-    return v.length ? v : fallback;
-  };
-  fillPanel($('[data-rep="ebs"]'), pick('ebs', ebs.items));
-  fillPanel($('[data-rep="celeb"]'), pick('celeb', celeb.items));
+  fillPanel($('[data-rep="ebs"]'), ebsVids.length ? ebsVids : ebs.items);
+  fillPanel($('[data-rep="celeb"]'), celebVids.length ? celebVids : celeb.items);
 }
 
 main();

@@ -71,17 +71,34 @@ export function linesOf(text) {
 }
 
 // 사진이 없으면 이름 첫 글자로 동그라미를 만든다
+// 사진을 불러오는 동안·사진이 없을 때·원래 주소에서 사진이 지워졌을 때(불러오기 실패)는 이름 첫 글자가 보이고,
+// 사진이 다 뜨면 글자를 지운다 (배경이 투명한 EBSi 사진 뒤로 글자가 비치지 않게)
 export function avatarHTML(t, size = 'md') {
   const name = t?.name || '';
-  if (t?.photo) return `<span class="avatar avatar-${size}"><img src="${esc(t.photo)}" alt="${esc(name)} 사진" loading="lazy"></span>`;
   const tone = { ebs: 'a', job: 'b', celeb: 'c', self: 'd', legal: 'e' }[t?.category] || 'a';
-  return `<span class="avatar avatar-${size} avatar-tone-${tone}" aria-hidden="true">${esc(name.slice(0, 1))}</span>`;
+  const img = t?.photo ? `<img src="${esc(t.photo)}" alt="${esc(name)} 사진" loading="lazy" decoding="async" onload="var s=this.previousElementSibling;if(s)s.remove()" onerror="this.remove()">` : '';
+  return `<span class="avatar avatar-${size} avatar-tone-${tone}"${img ? '' : ' aria-hidden="true"'}><span class="avatar-initial" aria-hidden="true">${esc(name.slice(0, 1))}</span>${img}</span>`;
 }
 
 export function youtubeId(url) {
   const s = String(url || '');
   const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
   return m ? m[1] : '';
+}
+
+export const isMp4 = (url) => /^https?:\/\/\S+\.mp4(?:[?#]|$)/i.test(String(url || ''));
+export const isPlayable = (url) => !!youtubeId(url) || isMp4(url);
+
+// 영상 한 개를 바로 재생하는 칸: 유튜브는 유튜브 창, EBSi 소개영상 같은 mp4 는 브라우저 재생기
+export function mediaHTML(url, { title = '', poster = '', autoplay = false } = {}) {
+  const id = youtubeId(url);
+  if (id) {
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${id}${autoplay ? '?autoplay=1' : ''}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  }
+  if (isMp4(url)) {
+    return `<video src="${esc(url)}" controls playsinline preload="${autoplay ? 'auto' : 'none'}"${autoplay ? ' autoplay' : ''}${poster ? ` poster="${esc(poster)}"` : ''} title="${esc(title)}"></video>`;
+  }
+  return '';
 }
 
 let toastTimer = null;

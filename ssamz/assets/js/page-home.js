@@ -1,16 +1,17 @@
 import { initPage, $, $$, esc, ICON } from './layout.js';
 import { instructors } from './store.js';
-import { CATEGORIES } from './constants.js';
+import { CATEGORIES, ROW_CATS } from './constants.js';
 import { hcard } from './components.js';
 
-// 분류마다 가로로 넘기는 카드 줄 (지금 사이트 첫 화면과 같은 구성). 강사가 있는 분류만 보여 준다
+// 분류마다 가로로 넘기는 카드 줄 (지금 사이트 첫 화면과 같은 세 줄: EBS스타강사·직업전문가·명사, 12명씩)
 async function main() {
   await initPage('home');
   const counts = await instructors.counts();
   $('#total-count').textContent = `${counts.all.toLocaleString()}명의`;
 
-  const lists = await Promise.all(CATEGORIES.map((c) => instructors.list({ cat: c.id, size: 12 })));
-  const shown = CATEGORIES.map((c, i) => ({ c, items: lists[i].items })).filter((x) => x.items.length);
+  const cats = CATEGORIES.filter((c) => ROW_CATS.includes(c.id));
+  const lists = await Promise.all(cats.map((c) => instructors.list({ cat: c.id, size: 12 })));
+  const shown = cats.map((c, i) => ({ c, items: lists[i].items })).filter((x) => x.items.length);
   $('#cat-sections').innerHTML = shown.map(({ c, items }) => `
     <section class="cat-section">
       <div class="sec-head"><h2>${esc(c.label)}</h2><a class="more" href="instructors.html?cat=${c.id}">전체보기</a></div>

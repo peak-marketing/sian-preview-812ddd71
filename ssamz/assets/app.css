@@ -192,8 +192,10 @@ main { display: block; min-height: 52vh; }
 .ask-banner .btn { flex: none; border-radius: 8px; min-width: 150px; height: 46px; font-weight: 600; }
 
 /* ── 아바타 ─────────────────────────────────── */
-.avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; font-weight: 800; line-height: 1; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; font-weight: 800; line-height: 1; }
+/* 사진은 이름 첫 글자 위에 겹친다. 사진이 뜨면 글자는 지워지고(layout.js), 깨지면 사진이 지워져 글자가 보인다 */
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.avatar > .avatar-initial { font-size: inherit; font-weight: inherit; color: inherit; }
 .avatar-xs { width: 32px; height: 32px; font-size: 13px; }
 .avatar-sm { width: 40px; height: 40px; font-size: 16px; }
 .avatar-md { width: 56px; height: 56px; font-size: 21px; }
@@ -316,7 +318,8 @@ main { display: block; min-height: 52vh; }
 .small-cards h2 { font-size: 16px; margin-bottom: 14px; }
 .placeholder { padding: 22px 16px; border-radius: var(--radius); background: var(--muted); text-align: center; font-size: 13.5px; color: var(--sub); }
 .video-frame { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #111; }
-.video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video-frame iframe, .video-frame video { width: 100%; height: 100%; border: 0; display: block; background: #111; }
+.video-frame video { object-fit: contain; }
 .detail-aside { position: sticky; top: calc(var(--header-h) + 16px); }
 .aside-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; }
 .aside-card .btn + .btn { margin-top: 8px; }
@@ -398,6 +401,9 @@ main { display: block; min-height: 52vh; }
 .vcard { display: block; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; }
 .vcard .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: #f1e8de center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
 .vcard .thumb.alt { background-color: #e1ebe5; }
+/* 유튜브가 아닌 영상(EBSi 소개영상 등)은 강사 사진을 가운데 아래에 둔다 (지금 사이트와 같은 모양) */
+.vcard .thumb .who-photo { position: absolute; left: 50%; bottom: 0; height: 90%; max-width: 80%; transform: translateX(-50%); object-fit: contain; object-position: bottom; }
+.vcard .thumb .play { position: relative; }
 .vcard .thumb .badges { position: absolute; left: 10px; top: 10px; display: flex; gap: 5px; }
 .vcard .thumb .badges .badge-white { background: #fff; color: var(--ink); }
 .vcard .play { width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: flex; align-items: center; justify-content: center; color: var(--primary); box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
@@ -438,7 +444,8 @@ main { display: block; min-height: 52vh; }
 .video-panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
 .video-panel .stage { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #2b2c33, #4a4d58); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; color: rgba(255, 255, 255, .85); font-size: 13.5px; text-align: center; padding: 20px; }
 .video-panel .stage .play { width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .4); display: flex; align-items: center; justify-content: center; }
-.video-panel .stage iframe { width: 100%; height: 100%; border: 0; }
+.video-panel .stage iframe, .video-panel .stage video { width: 100%; height: 100%; border: 0; background: #111; }
+.video-panel .stage video { object-fit: contain; }
 .video-panel .stage.has-video { padding: 0; }
 .video-panel .caption { padding: 14px 18px 18px; }
 .video-panel .caption b { font-size: 14px; }
@@ -892,3 +899,12 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 38px; 
   .dcard { border: 0; padding: 14px 0; break-inside: avoid; }
   .dhead, .avatar, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* 강사찾기: 강연 주제순 안내 */
+.sort-note { margin: -4px 0 12px; font-size: 12.5px; }
+/* 강사 상세: 영상 여러 개 */
+.mini-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.mini-videos button { position: relative; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; background: #222 center / cover no-repeat; }
+.mini-videos button span { position: absolute; inset: auto 8px 8px auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: flex; align-items: center; justify-content: center; color: var(--primary); }
+.origin-line { margin-top: 6px; font-size: 12.5px; color: var(--sub); }
+.topic-lead { margin-bottom: 8px; font-size: 14px; color: var(--ink-2); }

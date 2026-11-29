@@ -1,4 +1,4 @@
-import { initPage, $, esc, param, ICON, emptyHTML, avatarHTML, catOf, catLabel, modeLabels, modeBadge, linesOf, youtubeId, kakaoLinkHTML, toast, loginUrl } from './layout.js';
+import { initPage, $, esc, param, ICON, emptyHTML, avatarHTML, catOf, catLabel, modeLabels, modeBadge, linesOf, youtubeId, isPlayable, mediaHTML, openModal, kakaoLinkHTML, toast, loginUrl } from './layout.js';
 import { instructors, favorites } from './store.js';
 import { SITE } from './constants.js';
 
@@ -6,17 +6,26 @@ import { SITE } from './constants.js';
 const list = (items) => (items.length ? `<ul class="dot-list">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="empty-line">등록된 정보가 없습니다.</p>');
 const dsec = (title, body) => `<div class="dsec"><h3>${esc(title)}</h3>${body}</div>`;
 
+// 첫 번째로 바로 재생되는 영상(유튜브·EBSi mp4)을 소개영상 칸에 둔다
 function videoCard(t) {
-  const ids = linesOf(t.video).map(youtubeId).filter(Boolean);
-  if (!ids.length) return '';
-  return `<section class="dcard"><div class="dcard-head"><h2>${ICON.playc} 강사 소개영상</h2><span class="badge badge-pink">공식 미디어</span></div>
-    <div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}" title="${esc(t.name)} 소개영상" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></section>`;
+  const first = linesOf(t.video).find(isPlayable);
+  if (!first) return '';
+  // EBSi 는 공식 소개영상, 더공감에서 옮긴 영상은 출연·강연 영상이라 '강사 영상'
+  const label = t.origin === 'EBSi' ? 'EBSi 공식 강사 소개영상' : t.source === 'copy' ? '강사 영상' : '강사 소개영상';
+  return `<section class="dcard"><div class="dcard-head"><h2>${ICON.playc} ${label}</h2><span class="badge badge-pink">공식 미디어</span></div>
+    <div class="video-frame">${mediaHTML(first, { title: `${t.name} 소개영상`, poster: t.photo })}</div></section>`;
 }
 
+// 나머지 영상: 유튜브는 작은 그림을 눌러 재생, 그 밖의 주소는 링크
 function moreVideos(t) {
-  const urls = linesOf(t.video).slice(1);
+  const all = linesOf(t.video);
+  const first = all.find(isPlayable);
+  const urls = all.filter((u) => u !== first);
   if (!urls.length) return '<div class="placeholder">등록된 수업 영상이 준비 중입니다.</div>';
-  return `<ul class="dot-list">${urls.map((u) => `<li><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>`;
+  const yt = urls.filter((u) => youtubeId(u));
+  const other = urls.filter((u) => !youtubeId(u));
+  return `${yt.length ? `<div class="mini-videos">${yt.map((u, i) => `<button type="button" data-play="${esc(u)}" aria-label="${esc(t.name)} 영상 ${i + 2} 재생" style="background-image:url('https://i.ytimg.com/vi/${youtubeId(u)}/mqdefault.jpg')"><span>${ICON.play}</span></button>`).join('')}</div>` : ''}
+    ${other.length ? `<ul class="dot-list">${other.map((u) => `<li><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></li>`).join('')}</ul>` : ''}`;
 }
 
 async function main() {
@@ -44,8 +53,11 @@ async function main() {
   const topics = linesOf(t.topics);
   const career = linesOf(t.career);
   const books = linesOf(t.books);
-  const ways = [modeBadge(t.modes), (t.types || []).join(', ')].filter(Boolean).join(' · ');
-  const tags = [...new Set([...(t.fields || []), t.name])];
+  const education = linesOf(t.education);
+  const lessonWays = (t.lessonTypes || []).length ? t.lessonTypes : t.types || [];
+  const ways = [modeBadge(t.modes), lessonWays.join(', ')].filter(Boolean).join(' · ');
+  const tags = (t.tags || []).length ? t.tags : [...new Set([...(t.fields || []), t.name])];
+  const jobPath = [...new Set([t.jobGroup, t.sub, t.detail].filter(Boolean))].join(' > ');
 
   root.innerHTML = `
     <a class="back-link" href="instructors.html">${ICON.back} 강사·멘토 목록으로 돌아가기</a>
@@ -56,7 +68,7 @@ async function main() {
         <section class="dhead">
           ${avatarHTML(t, 'lg')}
           <div>
-            <div class="badges"><span class="badge badge-dark">${modeBadge(t.modes)}</span><span class="badge badge-${cat.tone === 'gray' ? 'line' : cat.tone}">${esc(cat.badge)}</span></div>
+            <div class="badges"><span class="badge badge-dark">${modeBadge(t.modes)}</span><span class="badge badge-${cat.tone === 'gray' ? 'line' : cat.tone}">${esc(cat.badge)}</span>${t.origin === 'EBSi' ? '<span class="badge badge-blue">EBSi 공식 강사</span>' : ''}</div>
             <h1>${esc(t.name)}</h1>
             <p class="title">${esc(t.title)}</p>
             ${t.headline ? `<p class="headline">${esc(t.headline)}</p>` : ''}
@@ -66,18 +78,20 @@ async function main() {
         ${videoCard(t)}
         <section class="dcard">
           <div class="dcard-head"><h2>강사 소개</h2><button type="button" class="btn btn-outline btn-sm no-print" id="print-card">강사카드 출력 / PDF 저장</button></div>
-          ${dsec('학력', t.education ? `<p class="empty-line" style="color:var(--ink-2)">${esc(t.education)}</p>` : '<p class="empty-line">등록된 정보가 없습니다.</p>')}
+          ${dsec('학력', list(education))}
           ${dsec('주요 경력', list(career))}
-          ${dsec('강의 주제', list(topics))}
+          ${dsec('강의 주제', topics.length || !(t.keywords || []).length ? list(topics)
+            : `${t.headline ? `<p class="topic-lead">${esc(t.headline)}</p>` : ''}<div class="tags-muted">${t.keywords.map((x) => `<span>#${esc(x)}</span>`).join('')}</div>`)}
           ${dsec('저서·교재', list(books))}
         </section>
         <section class="dcard">
           <div class="dcard-head" style="border-bottom:0; padding-bottom:0"><h2>강사 상세 프로필</h2></div>
           <dl class="ptable">
             <dt>이름 / 활동명</dt><dd>${esc(t.name)}${t.headline ? ` / ${esc(t.headline)}` : ''}</dd>
-            <dt>소속 / 직책</dt><dd>${esc(t.title)}</dd>
-            <dt>직업 분류</dt><dd>${esc(t.jobGroup || '-')}</dd>
-            <dt>강사 유형</dt><dd>${esc(catLabel(t.category))}</dd>
+            <dt>소속 / 직책</dt><dd>${esc(t.position || t.title)}</dd>
+            ${t.detail ? `<dt>전문 분야</dt><dd>${esc(t.detail)}</dd>` : ''}
+            <dt>직업 분류</dt><dd>${esc(jobPath || '-')}</dd>
+            <dt>강사 유형</dt><dd>${esc(t.mentorType || catLabel(t.category))}</dd>
             <dt>학교강의 경력</dt><dd>${t.experience ? `학교 출강 및 강의 경력 ${esc(t.experience)}` : '-'}</dd>
             <dt>멘토링 가능 분야</dt><dd>${(t.fields || []).length ? `<div class="chips-outline">${t.fields.map((f) => `<span>${esc(f)}</span>`).join('')}</div>` : '-'}</dd>
             <dt>수업 가능 방식</dt><dd>${esc(ways || '-')}</dd>
@@ -89,15 +103,15 @@ async function main() {
         </section>
         <section class="dcard">
           <h2 style="margin-bottom:14px">대표 수업 및 추천 커리큘럼</h2>
-          ${topics.length ? topics.map((x) => `<div class="curri"><div><b>${esc(x)}</b><small>${esc((t.fields || [])[0] || catLabel(t.category))} · ${esc(modeLabels(t.modes).join('·') || '출강')} · 상시 협의 조율 가능</small></div>${ICON.calendar}</div>`).join('') : '<div class="placeholder">대표 수업이 준비 중입니다.</div>'}
+          ${topics.length ? topics.slice(0, 3).map((x) => `<div class="curri"><div><b>${esc(x)}</b><small>${esc((t.fields || [])[0] || catLabel(t.category))} · ${esc(modeLabels(t.modes).join('·') || '출강')} · 상시 협의 조율 가능</small></div>${ICON.calendar}</div>`).join('') : '<div class="placeholder">대표 수업이 준비 중입니다.</div>'}
         </section>
         <div class="small-cards">
-          <section class="dcard"><h2>${ICON.playc} 강사 인터뷰</h2>${linesOf(t.video).length ? '<div class="placeholder">위쪽 소개영상에서 볼 수 있습니다.</div>' : '<div class="placeholder">등록된 인터뷰 영상이 준비 중입니다.</div>'}</section>
+          <section class="dcard"><h2>${ICON.playc} 강사 인터뷰</h2>${linesOf(t.video).length ? '<div class="placeholder">위쪽 영상에서 볼 수 있습니다.</div>' : '<div class="placeholder">등록된 인터뷰 영상이 준비 중입니다.</div>'}</section>
           <section class="dcard"><h2>${ICON.playc} 수업 녹화자료</h2>${moreVideos(t)}</section>
           <section class="dcard"><h2>${ICON.file} 강의 교안 및 참고자료</h2><div class="placeholder">학교 배포용 자료는 섭외가 확정되면 안내해 드립니다.</div></section>
           <section class="dcard"><h2>${ICON.chatline} 수업 문의</h2><div class="placeholder">궁금한 점은 '수업 문의하기'로 남겨 주세요.</div></section>
         </div>
-        ${user?.role === 'admin' ? `<div class="admin-strip"><span>관리자에게만 보이는 줄입니다.</span><a class="link" href="admin.html#instructors/${encodeURIComponent(t.id)}">이 강사 정보 고치기 ${ICON.arrow}</a></div>` : ''}
+        ${user?.role === 'admin' ? `<div class="admin-strip"><span>관리자에게만 보이는 줄입니다.${t.source === 'copy' ? ` 지금 사이트에서 옮긴 자료 (원래 출처: ${esc(t.origin || '-')})` : ''}</span><span class="inline">${t.profileUrl ? `<a class="link" href="${esc(t.profileUrl)}" target="_blank" rel="noopener noreferrer">원문 보기</a>` : ''}<a class="link" href="admin.html#instructors/${encodeURIComponent(t.id)}">이 강사 정보 고치기 ${ICON.arrow}</a></span></div>` : ''}
         ${user && t.userId === user.id ? `<div class="admin-strip"><span>내 강사 프로필입니다.</span><a class="link" href="apply.html">프로필 고치기 ${ICON.arrow}</a></div>` : ''}
       </div>
       <aside class="detail-aside">
@@ -121,6 +135,11 @@ async function main() {
     </div>`;
   document.body.classList.add('has-mobile-cta');
   $('#print-card').addEventListener('click', () => window.print());
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-play]');
+    if (!b) return;
+    openModal({ title: `${t.name} 영상`, wide: true, body: `<div class="video-frame">${mediaHTML(b.dataset.play, { title: `${t.name} 영상`, autoplay: true })}</div>` });
+  });
   $('#fav-btn').addEventListener('click', async (e) => {
     if (!user) { window.location.href = loginUrl(); return; }
     const on = await favorites.toggle(t.id);
