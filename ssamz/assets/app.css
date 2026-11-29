@@ -129,9 +129,9 @@ main { display: block; min-height: 52vh; }
 .hero-search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 12px; height: 44px; font-size: 16px; background: transparent; color: var(--ink); }
 .hero-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
 .hero-cats { background: #fff; color: var(--ink); border-radius: var(--radius-lg); padding: 8px 24px; box-shadow: 0 18px 40px rgba(60, 0, 25, .25); }
-.hero-cats a { display: flex; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.hero-cats a { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .hero-cats a:last-child { border-bottom: 0; }
-.hero-cats strong { display: block; font-size: 17px; font-weight: 700; }
+.hero-cats strong { display: block; font-size: 16px; font-weight: 700; }
 .hero-cats span { display: block; font-size: 14px; color: var(--sub); margin-top: 2px; }
 .hero-cats em { margin-left: auto; font-style: normal; font-size: 14px; font-weight: 700; color: var(--brand); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
 
@@ -170,6 +170,8 @@ main { display: block; min-height: 52vh; }
 .avatar-tone-a { background: #fbe8ef; color: var(--brand); }
 .avatar-tone-b { background: #fdf0df; color: var(--accent-700); }
 .avatar-tone-c { background: #eceef6; color: #3c4a7c; }
+.avatar-tone-d { background: #e7f3ec; color: #1d6b45; }
+.avatar-tone-e { background: #eef0f2; color: #3f4650; }
 
 /* ── 강사 찾기 ───────────────────────────────── */
 .cat-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
@@ -359,6 +361,51 @@ select.input {
 .cta-card.on-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
 .cta-card.on-brand p { color: rgba(255, 255, 255, .86); }
 
+/* WHY SSAMZ PRO + 대표 강사 영상 */
+.why-text { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0 56px; align-items: start; }
+.why-text h2 { font-size: 30px; font-weight: 800; letter-spacing: -0.0275em; line-height: 1.35; }
+.why-list li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+.why-list li:last-child { border-bottom: 1px solid var(--line); }
+.why-list b { font-size: 16px; font-weight: 700; }
+.why-list span { color: var(--sub); font-size: 15px; }
+.why.has-video { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.why.has-video .why-text { display: block; }
+.why.has-video .why-text h2 { margin-bottom: 20px; }
+.why.has-video .why-list li { grid-template-columns: minmax(0, 1fr); }
+.rep-title { margin: 14px 0 10px; font-weight: 700; }
+.rep-title .muted { font-weight: 500; font-size: 13px; margin-left: 6px; }
+.rep-btn { border: 1px solid var(--line-2); background: #fff; border-radius: var(--radius-sm); padding: 7px 12px; font-size: 14px; cursor: pointer; }
+.rep-btn:hover { border-color: var(--brand); }
+.rep-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); background: var(--brand-50); font-weight: 600; }
+
+/* 문의하기 (교육문의 · 섭외신청) */
+.ask-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ask-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 32px; min-height: 168px; border-radius: var(--radius-lg); background: var(--brand); color: #fff; transition: background-color .15s; }
+.ask-card:hover { background: var(--brand-700); }
+.ask-card-dark { background: #2a2b30; }
+.ask-card-dark:hover { background: #1d1e22; }
+.ask-label { display: block; font-size: 14px; color: rgba(255, 255, 255, .78); }
+.ask-card strong { display: block; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+.ask-card p { color: rgba(255, 255, 255, .82); font-size: 14.5px; margin-top: 6px; }
+.ask-card .btn { flex: none; }
+
+/* 강사 등록 */
+.join-band { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: 32px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
+.join-band h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+.join-band p { color: var(--sub); margin-top: 6px; max-width: 660px; }
+
+/* 카카오톡 상담 */
+.kakao-fab { position: fixed; right: 20px; bottom: 20px; z-index: 45; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: #fee500; color: #191919; font-weight: 700; font-size: 14.5px; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+.kakao-fab:hover { background: #f5d900; }
+.kakao-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); }
+.kakao-link svg { color: #3c1e1e; }
+.kakao-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 강사 카드 인쇄 */
+.detail-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.print-only { display: none; }
+.filters-more { margin-top: -4px; }
+
 /* ── 원격화상강의 ─────────────────────────────── */
 .lec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .lec-grid-1 { grid-template-columns: minmax(0, 1fr); }
@@ -467,8 +514,15 @@ select.input {
   .admin-nav button { white-space: nowrap; border-radius: 0; border-bottom: 2px solid transparent; padding: 12px 12px; }
   .admin-nav button[aria-current="page"] { background: none; border-bottom-color: var(--brand); }
 }
+@media (max-width: 960px) {
+  .has-mobile-cta .kakao-fab { bottom: 84px; }
+  .why.has-video { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
 @media (max-width: 820px) {
   .inst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why-text { display: block; }
+  .why-text h2 { margin-bottom: 18px; }
+  .ask-grid { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow { grid-template-columns: 1fr; gap: 16px; }
   .lec-grid, .cta-pair { grid-template-columns: 1fr; }
@@ -500,5 +554,26 @@ select.input {
   .filters .input { flex: 1 1 140px; }
   .modal-body { padding: 18px; }
   .modal-head, .modal-foot { padding-left: 18px; padding-right: 18px; }
+  .why-text h2 { font-size: 24px; }
+  .why-list li { grid-template-columns: minmax(0, 1fr); }
+  .ask-card { flex-direction: column; align-items: flex-start; padding: 24px; min-height: 0; }
+  .join-band { padding: 24px; }
+  .kakao-fab { right: 14px; bottom: 14px; height: 44px; padding: 0 14px 0 12px; font-size: 14px; }
+  .has-mobile-cta .kakao-fab { bottom: 80px; }
+  .detail-top .print-btn { display: none; }
   .demo-in { font-size: 12.5px; }
+}
+
+/* 강사 카드 인쇄 · PDF 저장 (강사 상세 화면) */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  .demo-bar, .site-header, .site-footer, .detail-aside, .mobile-cta, .kakao-fab, .detail-top, .admin-strip, .video-frame, .toast, .note { display: none !important; }
+  .print-only { display: block; }
+  .print-head { font-size: 12px; color: #555; margin-bottom: 18px; }
+  .wrap { max-width: none; padding-left: 0; padding-right: 0; }
+  .detail { display: block; padding: 0; }
+  .detail-main { border: 0; padding: 0; }
+  .detail-section { break-inside: avoid; }
+  .avatar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

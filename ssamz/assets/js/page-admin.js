@@ -1,7 +1,7 @@
 // 관리자 화면: 요약 · 섭외 요청 · 강사 관리 · 엑셀 일괄 등록 · 원격화상강의 · 회원 · 메일 기록
 import { initPage, $, $$, esc, loginUrl, statusHTML, fmtDate, fmtDay, fmtDateTime, emptyHTML, toast, openModal, avatarHTML, catLabel, roleLabel, ICON, fieldError } from './layout.js';
 import { requests, instructors, lectures, members, mails, stats, isDemo } from './store.js';
-import { CATEGORIES, REQUEST_STATUS, INSTRUCTOR_STATUS, ROLES, REQUEST_MODES } from './constants.js';
+import { CATEGORIES, REQUEST_STATUS, INSTRUCTOR_STATUS, ROLES, REQUEST_MODES, FIELDS } from './constants.js';
 import { requestRows, kvHTML, pagerHTML, loadScript, todayStr } from './components.js';
 import { instructorFormHTML, bindInstructorForm } from './instructor-form.js';
 
@@ -276,27 +276,37 @@ async function openInstructor(id) {
 
 // ── 엑셀 일괄 등록 ──────────────────────────────────
 const TEMPLATE = [
-  ['이름', '분류', '소속·직책', '한 줄 소개', '분야', '강의 주제', '주요 경력', '저서·교재', '수업 방식', '출강 지역', '대상', '연락처', '이메일'],
-  ['홍길동', 'EBS', '수능 국어 강사', '개념부터 기출까지', '수능·내신, 교과심화', '수능 국어 공부법 특강', '현) 고등학교 국어 교사', '', '출강, 원격', '전국', '고등, 학부모', '010-0000-0000', 'example@example.com'],
-  ['김예시', '직업', '게임 기획자', '', '직업탐색, 진로체험', '게임 기획자의 하루', '현) 게임 회사 기획 팀장', '', '출강', '서울, 경기·인천', '중등, 고등', '', ''],
+  ['이름', '분류', '소속·직책', '한 줄 소개', '분야', '강의 주제', '주요 경력', '저서·교재', '수업 유형', '수업 방식', '출강 지역', '대상', '학력', '학교 강의 경력', '수업 가능 요일·시간', '영상 주소', '연락처', '이메일', '희망 강사비'],
+  ['홍길동', 'EBS', '수능 국어 강사', '개념부터 기출까지', '수능·내신, 교과심화', '수능 국어 공부법 특강', '현) 고등학교 국어 교사', '', '강의형, 질의응답형', '출강, 원격', '전국', '고등, 학부모', '국어교육 학사', '5~10년', '평일 오후', 'https://youtu.be/영상주소', '010-0000-0000', 'example@example.com', '회당 50만원'],
+  ['김예시', '법정의무교육', '학교폭력 예방교육 강사', '', '소통, 심리·정서', '학교폭력 예방교육', '현) 청소년 상담사', '', '강의형', '출강', '서울, 경기·인천', '초등, 중등', '', '3~5년', '', '', '', '', ''],
 ];
 const HEADERS = {
   name: ['이름', '성명', '강사명', '활동명', '이름활동명', 'name'],
-  category: ['분류', '강사분류', '강사유형', '유형', '구분', 'category'],
-  title: ['소속직책', '소속', '직책', '직업', '직함', 'title'],
+  category: ['분류', '강사분류', '강사유형', '유형', '구분', '멘토유형', 'category'],
+  title: ['소속직책', '소속', '직책', '직업', '직함', '소속기관', 'title'],
   headline: ['한줄소개', '소개', 'headline'],
-  fields: ['분야', '전문분야', '멘토링가능분야', '강의분야', 'fields'],
-  topics: ['강의주제', '주제', 'topics'],
+  fields: ['분야', '전문분야', '멘토링가능분야', '강의분야', '강연분야', 'fields'],
+  topics: ['강의주제', '주제', '대표수업', '대표수업목록', 'topics'],
   career: ['주요경력', '경력', '약력', '주요약력', 'career'],
   books: ['저서교재', '저서', '교재', '주요저서교재', 'books'],
+  types: ['수업유형', 'types'],
   modes: ['수업방식', '수업가능방식', '방식', 'modes'],
   regions: ['출강지역', '출강가능지역', '지역', 'regions'],
-  audiences: ['대상', '대상학년', 'audiences'],
+  audiences: ['대상', '대상학년', '대상학교급', '학교급', 'audiences'],
+  education: ['학력', '최종학력', 'education'],
+  experience: ['학교강의경력', '강의경력', 'experience'],
+  availability: ['수업가능요일시간', '수업가능시간', '가능요일', '가능시간', 'availability'],
+  video: ['영상주소', '영상', '유튜브', '영상링크', '인터뷰수업영상', '인터뷰수업영상참고자료링크', 'video'],
   phone: ['연락처', '휴대폰', '전화', '전화번호', '핸드폰', 'phone'],
   email: ['이메일', '메일', 'email', 'e-mail'],
+  fee: ['희망강사비', '강사비', '강사료', 'fee'],
 };
-const LABEL = { name: '이름', category: '분류', title: '소속·직책', headline: '한 줄 소개', fields: '분야', topics: '강의 주제', career: '주요 경력', books: '저서·교재', modes: '수업 방식', regions: '출강 지역', audiences: '대상', phone: '연락처', email: '이메일' };
-const LIST_KEYS = ['fields', 'regions', 'audiences'];
+const LABEL = {
+  name: '이름', category: '분류', title: '소속·직책', headline: '한 줄 소개', fields: '분야', topics: '강의 주제', career: '주요 경력',
+  books: '저서·교재', types: '수업 유형', modes: '수업 방식', regions: '출강 지역', audiences: '대상', education: '학력',
+  experience: '학교 강의 경력', availability: '수업 가능 요일·시간', video: '영상 주소', phone: '연락처', email: '이메일', fee: '희망 강사비',
+};
+const LIST_KEYS = ['fields', 'regions', 'audiences', 'types'];
 const DEMO_LIMIT = 300;
 
 const normHeader = (h) => String(h ?? '').replace(/[\s()·/_\-.]/g, '').toLowerCase();
@@ -308,7 +318,9 @@ function headerKey(h) {
 function normCat(v) {
   const s = String(v ?? '').replace(/\s/g, '').toLowerCase();
   if (!s) return '';
-  if (s.includes('ebs') || s.includes('스타')) return 'ebs';
+  if (s.includes('ebs') || s.includes('스타강사')) return 'ebs';
+  if (s.includes('자기주도')) return 'self';
+  if (s.includes('법정') || s.includes('의무교육')) return 'legal';
   if (s.includes('명사')) return 'celeb';
   if (s.includes('직업') || s.includes('전문가') || s.includes('멘토')) return 'job';
   return '';
@@ -342,6 +354,12 @@ function parseSheet(aoa) {
     r.category = normCat(r.category);
     r.modes = normModes(r.modes);
     LIST_KEYS.forEach((k) => { r[k] = splitList(r[k]); });
+    // 지금 사이트처럼 '분야' 칸에 강사 분류(EBS스타강사·명사·자기주도기반…)를 적은 경우 분류로 옮긴다
+    const catLike = r.fields.filter((f) => !FIELDS.includes(f) && normCat(f));
+    if (catLike.length) {
+      if (!r.category) r.category = normCat(catLike[0]);
+      r.fields = r.fields.filter((f) => !catLike.includes(f));
+    }
     rows.push(r);
   }
   return { rows, found: [...new Set(keys.filter(Boolean))], unknown };
@@ -363,12 +381,13 @@ async function importView() {
           <thead><tr><th>칸 이름</th><th>적는 법</th></tr></thead>
           <tbody>
             <tr><td class="nowrap"><b>이름</b> (필수)</td><td>강사 이름 또는 활동명</td></tr>
-            <tr><td class="nowrap">분류</td><td>EBS · 직업 · 명사 중 하나 (비어 있으면 아래에서 정한 분류로 들어갑니다)</td></tr>
+            <tr><td class="nowrap">분류</td><td>EBS · 직업 · 명사 · 자기주도 · 법정의무교육 중 하나 (비어 있으면 아래에서 정한 분류로 들어갑니다)</td></tr>
             <tr><td class="nowrap">소속·직책</td><td>예: 수능 국어 강사, 게임 회사 기획 팀장</td></tr>
-            <tr><td class="nowrap">분야 · 출강 지역 · 대상</td><td>여러 개는 쉼표(,)로 나눕니다</td></tr>
-            <tr><td class="nowrap">강의 주제 · 주요 경력 · 저서·교재</td><td>한 칸 안에서 줄을 바꿔 여러 줄로 적을 수 있습니다</td></tr>
+            <tr><td class="nowrap">분야 · 수업 유형 · 출강 지역 · 대상</td><td>여러 개는 쉼표(,)로 나눕니다</td></tr>
+            <tr><td class="nowrap">강의 주제 · 주요 경력 · 저서·교재 · 영상 주소</td><td>한 칸 안에서 줄을 바꿔 여러 줄로 적을 수 있습니다</td></tr>
             <tr><td class="nowrap">수업 방식</td><td>출강, 원격 (둘 다면 둘 다 적기)</td></tr>
-            <tr><td class="nowrap">연락처 · 이메일</td><td>공개되지 않고 관리자만 봅니다</td></tr>
+            <tr><td class="nowrap">학력 · 학교 강의 경력 · 수업 가능 요일·시간</td><td>그대로 적습니다 (예: 5~10년, 평일 오후)</td></tr>
+            <tr><td class="nowrap">연락처 · 이메일 · 희망 강사비</td><td>공개되지 않고 관리자만 봅니다</td></tr>
           </tbody></table></div>
         <p class="note" style="margin-top:14px">사진 칸은 받지 않습니다. 다른 사이트에서 가져온 사진을 쓰지 않기 위해서이며, 사진은 강사가 직접 올리거나 관리자가 허락받은 사진을 한 명씩 넣습니다.</p>
         <div class="form-actions" style="justify-content:flex-start"><button type="button" class="btn btn-outline" id="dl-template">양식 내려받기 (.xlsx)</button></div>

@@ -57,7 +57,7 @@ export function linesOf(text) {
 export function avatarHTML(t, size = 'md') {
   const name = t?.name || '';
   if (t?.photo) return `<span class="avatar avatar-${size}"><img src="${esc(t.photo)}" alt="${esc(name)} 사진" loading="lazy"></span>`;
-  const tone = { ebs: 'a', job: 'b', celeb: 'c' }[t?.category] || 'a';
+  const tone = { ebs: 'a', job: 'b', celeb: 'c', self: 'd', legal: 'e' }[t?.category] || 'a';
   return `<span class="avatar avatar-${size} avatar-tone-${tone}" aria-hidden="true">${esc(name.slice(0, 1))}</span>`;
 }
 
@@ -165,7 +165,25 @@ export const ICON = {
   phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   lock: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   play: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5.25 0-9.5 3.33-9.5 7.44 0 2.66 1.78 5 4.46 6.31l-.9 3.3c-.08.3.26.54.52.37l3.94-2.6c.48.05.97.08 1.48.08 5.25 0 9.5-3.33 9.5-7.46S17.25 3.5 12 3.5z"/></svg>',
 };
+
+// 카카오톡 상담 (무료: 대표님 카카오톡 채널 또는 오픈채팅 주소). 주소가 없으면 미리보기에서만 '연결 예정'으로 보인다
+function kakaoAttrs() {
+  return SITE.kakaoUrl
+    ? ` href="${esc(SITE.kakaoUrl)}" target="_blank" rel="noopener"`
+    : ' href="#kakao" data-kakao-pending';
+}
+export function kakaoLinkHTML() {
+  if (!SITE.kakaoUrl && !isDemo) return '';
+  return `<p class="phone-line"><a class="kakao-link"${kakaoAttrs()}>${ICON.chat} 카카오톡 상담</a></p>`;
+}
+function renderKakaoFab() {
+  if ((!SITE.kakaoUrl && !isDemo) || $('.kakao-fab')) return;
+  const a = document.createElement('div');
+  a.innerHTML = `<a class="kakao-fab"${kakaoAttrs()} aria-label="카카오톡으로 상담하기">${ICON.chat}<span>카톡 상담</span></a>`;
+  document.body.appendChild(a.firstElementChild);
+}
 
 // ── 머리글·바닥글 ───────────────────────────────────
 const NAV = [
@@ -225,6 +243,7 @@ function renderFooter() {
         <a class="logo logo-sm" href="index.html">${LOGO}</a>
         <nav class="footer-links" aria-label="바닥 메뉴">
           <a href="instructors.html">강사 찾기</a><a href="request.html">섭외 요청</a><a href="apply.html">강사 등록</a>
+          ${SITE.kakaoUrl || isDemo ? `<a${kakaoAttrs()}>카카오톡 상담</a>` : ''}
           <a href="terms.html">이용약관</a><a href="privacy.html"><b>개인정보처리방침</b></a>
         </nav>
       </div>
@@ -265,10 +284,15 @@ function renderDemoBar(user) {
   });
 }
 
-// 미리보기의 예시 줌 주소는 실제로 열지 않는다
+// 미리보기의 예시 줌 주소·아직 없는 카톡 주소는 실제로 열지 않는다
 function bindDemoLinks() {
   if (!isDemo) return;
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-kakao-pending]')) {
+      e.preventDefault();
+      toast('대표님 카카오톡 채널(또는 오픈채팅) 주소를 받으면 이 버튼으로 바로 상담창이 열립니다.', 'info');
+      return;
+    }
     const a = e.target.closest('a[href*="/demo-"]');
     if (!a) return;
     e.preventDefault();
@@ -282,6 +306,7 @@ export async function initPage(active) {
   if (isDemo) renderDemoBar(user);
   renderHeader(user, active);
   renderFooter();
+  if (active !== 'admin') renderKakaoFab();
   bindDemoLinks();
   return user;
 }

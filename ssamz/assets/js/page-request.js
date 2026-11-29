@@ -61,7 +61,7 @@ async function main() {
         <h2>요청 방식</h2>
         <div class="seg" role="radiogroup" aria-label="요청 방식">
           <label><input type="radio" name="type" value="instructor"${type === 'instructor' ? ' checked' : ''}><span>정한 강사에게 요청</span></label>
-          <label><input type="radio" name="type" value="find"${type === 'find' ? ' checked' : ''}><span>강사를 찾아 주세요</span></label>
+          <label><input type="radio" name="type" value="find"${type === 'find' ? ' checked' : ''}><span>강사를 찾아 주세요 · 교육 문의</span></label>
         </div>
         <div data-type="instructor" style="margin-top:16px">
           ${picked
@@ -69,8 +69,8 @@ async function main() {
             : '<p class="note">아직 강사를 고르지 않았습니다. <a class="link" href="instructors.html">강사 찾기</a>에서 강사를 고른 뒤 ‘섭외 요청하기’를 누르시거나, ‘강사를 찾아 주세요’를 골라 조건을 적어 주세요.</p>'}
         </div>
         <div class="field" data-type="find" style="margin-top:16px">
-          <label for="findDetail">원하시는 강사 조건<span class="req">*</span></label>
-          <textarea class="input" id="findDetail" name="findDetail" placeholder="예: 고등학생 대상 진로 특강, 게임·IT 분야 현직자, 강사료 50만원 안팎"></textarea>
+          <label for="findDetail">원하시는 강사 조건 · 교육 문의 내용<span class="req">*</span></label>
+          <textarea class="input" id="findDetail" name="findDetail" placeholder="예: 고등학생 대상 진로 특강, 게임·IT 분야 현직자, 강사료 50만원 안팎&#10;교육 프로그램 상담이 필요하시면 상황을 적어 주세요."></textarea>
         </div>
       </div>
 

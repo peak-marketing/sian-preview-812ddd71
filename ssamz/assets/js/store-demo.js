@@ -5,7 +5,9 @@ import { buildSeed } from './seed.js';
 import { CONFIG } from './config.js';
 import { CATEGORIES, PAGE_SIZE, REQUEST_MODES } from './constants.js';
 
-const KEY = 'ssamz_demo_v1';
+// 예시 자료 모양이 바뀌면 번호를 올린다 (예전 자료가 남은 브라우저도 새 예시로 시작)
+const DATA_VERSION = 2;
+const KEY = `ssamz_demo_v${DATA_VERSION}`;
 const SKEY = 'ssamz_demo_session_v1';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const URL_RE = /^https?:\/\/\S+$/i;
@@ -24,7 +26,7 @@ function load() {
   if (db) return db;
   const raw = ls.get(KEY);
   if (raw) {
-    try { const d = JSON.parse(raw); if (d && d.v === 1) db = d; } catch { db = null; }
+    try { const d = JSON.parse(raw); if (d && d.v === DATA_VERSION) db = d; } catch { db = null; }
   }
   if (!db) { db = buildSeed(); save(); }
   return db;
@@ -238,9 +240,10 @@ export const auth = {
 const isPublic = (t) => t.status === 'approved' && t.visible;
 
 function matches(t, q) {
-  const hay = norm([t.name, t.title, t.headline, (t.fields || []).join(' '), t.topics].join(' '));
+  const hay = norm([t.name, t.title, t.headline, (t.fields || []).join(' '), t.topics, t.career].join(' '));
   return str(q).split(/\s+/).every((term) => hay.includes(norm(term)));
 }
+const lineList = (v) => String(v ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 
 function sortList(list, sort) {
   const byName = (a, b) => a.name.localeCompare(b.name, 'ko');
@@ -261,7 +264,7 @@ function validateInstructor(d) {
   need(d.name, '이름을 입력해 주세요.');
   if (!CATEGORIES.some((c) => c.id === d.category)) throw new Error('강사 분류를 골라 주세요.');
   need(d.title, '소속·직책을 입력해 주세요.');
-  checkUrl(d.video, '소개 영상 주소');
+  lineList(d.video).forEach((u) => checkUrl(u, '영상 주소'));
   if (d.photo && String(d.photo).length > 600000) throw new Error('사진 용량이 너무 큽니다. 다른 사진을 골라 주세요.');
 }
 
@@ -269,8 +272,9 @@ function pickEditable(d) {
   return {
     category: d.category, name: str(d.name), title: str(d.title), headline: str(d.headline),
     fields: arr(d.fields), topics: str(d.topics), career: str(d.career), books: str(d.books),
-    modes: arr(d.modes), regions: arr(d.regions), audiences: arr(d.audiences),
-    photo: d.photo || '', video: str(d.video),
+    modes: arr(d.modes), regions: arr(d.regions), audiences: arr(d.audiences), types: arr(d.types),
+    education: str(d.education), experience: str(d.experience), availability: str(d.availability),
+    photo: d.photo || '', video: lineList(d.video).join('\n'),
   };
 }
 
@@ -281,12 +285,16 @@ function instructorMailBody(t, head) {
 }
 
 export const instructors = {
-  async list({ cat, q, field, mode, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
+  // 지역: 그 지역을 고른 강사 + '전국' 강사 (전국 강사를 지역마다 중복해서 세지 않음)
+  async list({ cat, q, field, mode, type, audience, region, sort = 'recommended', page = 1, size = PAGE_SIZE } = {}) {
     load();
     let list = db.instructors.filter(isPublic);
     if (cat) list = list.filter((t) => t.category === cat);
     if (field) list = list.filter((t) => (t.fields || []).includes(field));
     if (mode) list = list.filter((t) => (t.modes || []).includes(mode));
+    if (type) list = list.filter((t) => (t.types || []).includes(type));
+    if (audience) list = list.filter((t) => (t.audiences || []).includes(audience));
+    if (region) list = list.filter((t) => (t.regions || []).some((r) => r === region || r === '전국'));
     if (str(q)) list = list.filter((t) => matches(t, q));
     return paginate(sortList(list, sort), page, size);
   },
@@ -297,6 +305,13 @@ export const instructors = {
     CATEGORIES.forEach((x) => { c[x.id] = 0; });
     db.instructors.filter(isPublic).forEach((t) => { c.all += 1; c[t.category] = (c[t.category] || 0) + 1; });
     return c;
+  },
+
+  // 첫 화면 '대표 강사 영상': 공개 + 추천 강사 중 영상 주소가 있는 강사
+  async featuredVideos(limit = 8) {
+    load();
+    const list = db.instructors.filter((t) => isPublic(t) && t.featured && str(t.video));
+    return clone(sortList(list, 'recommended').slice(0, limit));
   },
 
   // 공개된 강사, 또는 본인·관리자만 볼 수 있다. 연락처는 들어 있지 않다.
@@ -335,7 +350,7 @@ export const instructors = {
       sendMail(adminEmail(), `[SSAMZ PRO] 강사 프로필 수정: ${t.name}`,
         instructorMailBody(t, '강사가 프로필을 고쳤습니다. 필요하면 관리자 화면에서 확인해 주세요.'), '강사 수정');
     }
-    db.contacts[t.id] = { ...(db.contacts[t.id] || {}), phone: str(contact.phone), email: str(contact.email) || u.email };
+    db.contacts[t.id] = { ...(db.contacts[t.id] || {}), phone: str(contact.phone), email: str(contact.email) || u.email, fee: str(contact.fee) };
     save();
     return clone(t);
   },
@@ -374,7 +389,7 @@ export const instructors = {
     } else {
       Object.assign(t, pickEditable(data), adminFields, { updatedAt: now() });
     }
-    db.contacts[t.id] = { phone: str(contact.phone), email: str(contact.email), memo: str(contact.memo) };
+    db.contacts[t.id] = { phone: str(contact.phone), email: str(contact.email), fee: str(contact.fee), memo: str(contact.memo) };
     save();
     return clone(t);
   },
@@ -419,15 +434,18 @@ export const instructors = {
       if (seen.has(key)) { skipped += 1; errors.push(`${where}: ${name} - 같은 이름·직책이 이미 있어 건너뜀`); return; }
       seen.add(key);
       const id = nid('t');
+      const videos = lineList(r.video).filter((u) => URL_RE.test(u));
       db.instructors.push({
         id, userId: null, category: CATEGORIES.some((c) => c.id === r.category) ? r.category : defaultCategory,
         name, title: str(r.title), headline: str(r.headline), fields: arr(r.fields), topics: str(r.topics),
         career: str(r.career), books: str(r.books), modes: arr(r.modes).length ? arr(r.modes) : ['offline'],
-        regions: arr(r.regions), audiences: arr(r.audiences), photo: '', video: '',
+        regions: arr(r.regions), audiences: arr(r.audiences), types: arr(r.types),
+        education: str(r.education), experience: str(r.experience), availability: str(r.availability),
+        photo: '', video: videos.join('\n'),
         status: 'approved', visible: !!visible, featured: false, order: null, source: 'import', rejectReason: '',
         createdAt: now(), updatedAt: now(),
       });
-      db.contacts[id] = { phone: str(r.phone), email: str(r.email), memo: '엑셀 일괄 등록' };
+      db.contacts[id] = { phone: str(r.phone), email: str(r.email), fee: str(r.fee), memo: '엑셀 일괄 등록' };
       inserted += 1;
     });
     save();
