@@ -257,6 +257,14 @@ export function kakaoLinkHTML() {
 // ── 머리글·바닥글·빠른 메뉴 ─────────────────────────
 const LOGO = 'SSAMZ <span class="logo-b">PRO</span>';
 
+// 지금 보고 있는 시안 (sian-pick.js 가 <html data-sian> 에 붙여 둠). A: 지금 사이트형 · B: 레퍼런스형 · C: 프리미엄형
+export const SIAN = document.documentElement.getAttribute('data-sian') || 'a';
+const SIANS = [
+  { id: 'a', label: 'A 지금 사이트형' },
+  { id: 'b', label: 'B 레퍼런스형' },
+  { id: 'c', label: 'C 프리미엄형' },
+];
+
 function accountHTML(user) {
   if (!user) return `<a class="login-pill" href="${loginUrl()}">로그인</a>`;
   const home = user.role === 'admin' ? 'admin.html' : 'mypage.html';
@@ -308,6 +316,7 @@ function renderFooter() {
   el.className = 'site-footer';
   el.innerHTML = `
     <div class="wrap footer-in">
+      <p class="foot-mark" aria-hidden="true">SSAMZ PRO<span>.</span></p>
       <div class="footer-top">
         <a class="logo" href="index.html">${LOGO}</a>
         <nav class="footer-links" aria-label="바닥 메뉴">
@@ -363,6 +372,7 @@ function renderDemoBar(user) {
   el.innerHTML = `
     <div class="wrap demo-in">
       <p><b>미리보기</b><span class="demo-long">예시 자료로 만든 1차 화면입니다. 입력한 내용은 이 브라우저에만 저장됩니다.</span> <span class="demo-who">${who}</span></p>
+      <div class="demo-sian" role="group" aria-label="시안 바꿔 보기"><span>시안</span>${SIANS.map((x) => `<button type="button" data-sian-pick="${x.id}" aria-pressed="${x.id === SIAN}">${x.label}</button>`).join('')}</div>
       <div class="demo-actions" role="group" aria-label="예시 계정으로 보기">
         ${demo.accounts.map((a) => `<button type="button" data-demo-login="${a.role}"${user?.role === a.role && user?.email === a.email ? ' aria-pressed="true"' : ''}>${a.label}로 보기</button>`).join('')}
         ${user ? '<button type="button" data-demo-logout>로그아웃</button>' : ''}
@@ -376,6 +386,12 @@ function renderDemoBar(user) {
     else window.location.reload();
   }));
   $('[data-demo-logout]', el)?.addEventListener('click', async () => { await auth.signOut(); window.location.reload(); });
+  // 시안 바꾸기: 지금 보던 화면 그대로 시안만 바꿔 다시 연다 (주소에 ?sian= 을 남겨 그대로 공유할 수 있게)
+  $$('[data-sian-pick]', el).forEach((b) => b.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sian', b.dataset.sianPick);
+    window.location.href = url.toString();
+  }));
   $('[data-demo-reset]', el)?.addEventListener('click', async () => {
     if (!window.confirm('예시 자료를 처음 상태로 되돌릴까요? 미리보기에서 입력한 내용은 지워집니다.')) return;
     await demo.reset();
