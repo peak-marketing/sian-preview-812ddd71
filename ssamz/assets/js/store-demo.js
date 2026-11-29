@@ -10,7 +10,7 @@ const DATA_VERSION = 4;
 const KEY = `ssamz_demo_v${DATA_VERSION}`;
 // 지금 사이트에서 옮긴 강사 자료(읽기 전용 원본, 2,922명). 브라우저 저장 공간에는 고친 강사·지운 강사 번호만 남긴다.
 // 자료 파일을 다시 만들면 BASE_VER 를 바꿔 브라우저가 새 파일을 받게 한다.
-const BASE_VER = '20261129b';
+const BASE_VER = '20261129c';
 const BASE_URL = new URL(`../data/instructors.json?v=${BASE_VER}`, import.meta.url).href;
 const SKEY = 'ssamz_demo_session_v1';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

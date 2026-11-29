@@ -73,12 +73,64 @@ export function linesOf(text) {
 // 사진이 없으면 이름 첫 글자로 동그라미를 만든다
 // 사진을 불러오는 동안·사진이 없을 때·원래 주소에서 사진이 지워졌을 때(불러오기 실패)는 이름 첫 글자가 보이고,
 // 사진이 다 뜨면 글자를 지운다 (배경이 투명한 EBSi 사진 뒤로 글자가 비치지 않게)
+// 사진 출처마다 구도가 달라서(EBSi 상반신 누끼·더공감 가로 사진·커리어넷 정사각) 출처 표시를 붙여 얼굴 쪽으로 맞춘다 (app.css .ph-*)
+const photoKind = (url) => (/image\.ebsi\.co\.kr/.test(url) ? 'ebsi' : /tgg\.co\.kr/.test(url) ? 'tgg' : /career\.go\.kr/.test(url) ? 'cn' : 'own');
 export function avatarHTML(t, size = 'md') {
   const name = t?.name || '';
   const tone = { ebs: 'a', job: 'b', celeb: 'c', self: 'd', legal: 'e' }[t?.category] || 'a';
-  const img = t?.photo ? `<img src="${esc(t.photo)}" alt="${esc(name)} 사진" loading="lazy" decoding="async" onload="var s=this.previousElementSibling;if(s)s.remove()" onerror="this.remove()">` : '';
-  return `<span class="avatar avatar-${size} avatar-tone-${tone}"${img ? '' : ' aria-hidden="true"'}><span class="avatar-initial" aria-hidden="true">${esc(name.slice(0, 1))}</span>${img}</span>`;
+  const kind = t?.photo ? photoKind(t.photo) : '';
+  // EBSi 는 큰 사진(약 650px)도 있어서, 넓게 보여 줄 때만 브라우저가 큰 사진을 고른다 (sizes=auto, 못 알아듣는 브라우저는 120px 기준)
+  const set = t?.photoLarge ? ` srcset="${esc(t.photo)} 360w, ${esc(t.photoLarge)} 650w" sizes="auto, 120px"` : '';
+  const img = t?.photo ? `<img class="ph" src="${esc(t.photo)}"${set} alt="${esc(name)} 사진" loading="lazy" decoding="async" onload="window.ssamzPhoto&&window.ssamzPhoto(this)" onerror="this.remove()">` : '';
+  return `<span class="avatar avatar-${size} avatar-tone-${tone}${kind ? ` ph-${kind}` : ''}"${img ? '' : ' aria-hidden="true"'}><span class="avatar-initial" aria-hidden="true">${esc(name.slice(0, 1))}</span>${img}</span>`;
 }
+
+// 사진이 뜨면: 이름 첫 글자를 지우고, 칸보다 훨씬 큰 사진이면 칸 크기에 맞춰 곱게 줄인 그림으로 바꿔 끼운다.
+// 브라우저는 큰 사진(예: 더공감 1321px)을 작은 동그라미로 한 번에 줄이면서 머리카락·가장자리가 깨져 보이는데,
+// 반씩 여러 번 나눠 줄이면 깨끗하다. 다른 사이트 사진도 화면에 그리는 것은 되고(읽어 가지는 않음), 실패하면 원래 사진을 그대로 둔다.
+function sharpenPhoto(img) {
+  const ini = img.previousElementSibling;
+  if (ini && ini.classList.contains('avatar-initial')) ini.remove();
+  try {
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    const bw = img.clientWidth;
+    const bh = img.clientHeight;
+    const cs = getComputedStyle(img);
+    if (!nw || !nh || !bw || !bh || cs.objectFit !== 'cover') return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const W = Math.round(bw * dpr);
+    const H = Math.round(bh * dpr);
+    const scale = Math.max(W / nw, H / nh);
+    if (scale > 0.45) return; // 2배 남짓 줄이는 정도는 브라우저도 곱게 줄인다
+    const pos = cs.objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
+    let sw = W / scale;
+    let sh = H / scale;
+    let sx = (nw - sw) * (pos[0] ?? 0.5);
+    let sy = (nh - sh) * (pos[1] ?? 0.5);
+    let src = img;
+    while (sw / 2 > W * 1.05) {
+      const c = document.createElement('canvas');
+      c.width = Math.round(sw / 2);
+      c.height = Math.round(sh / 2);
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      src = c; sx = 0; sy = 0; sw = c.width; sh = c.height;
+    }
+    const out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    const g = out.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+    out.className = img.className;
+    out.setAttribute('role', 'img');
+    out.setAttribute('aria-label', img.alt);
+    img.replaceWith(out);
+  } catch { /* 그리기를 못 하는 브라우저는 원래 사진 그대로 */ }
+}
+if (typeof window !== 'undefined') window.ssamzPhoto = sharpenPhoto;
 
 export function youtubeId(url) {
   const s = String(url || '');

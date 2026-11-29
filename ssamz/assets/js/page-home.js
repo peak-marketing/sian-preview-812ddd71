@@ -6,7 +6,7 @@ import { hcard } from './components.js';
 // 첫 화면. 시안마다 구성이 다르다 (다른 화면은 같은 구성에 색·모양만 다름)
 // A 지금 사이트형: 지금 사이트 첫 화면 그대로 (index.html 에 들어 있는 구성)
 // B 레퍼런스형: 대표님이 기획 메모에 적은 더공감(tgg.co.kr) 첫 화면 방식 — 공지·검색칸·배너 둘·강사 줄·섭외진행·분야별 명사·분야 칸·문의
-// C 프리미엄형: 피크마케팅 홈페이지 방식 — 어두운 큰 사진 첫 화면·숫자 띠·강사 분야·흑백 강사진·진행 단계·소개영상·문의
+// C 프리미엄형: 피크마케팅 홈페이지의 구성(검정·흰색) — 강사 사진 첫 화면·숫자 띠·강사 분야·강사진·진행 단계·소개영상·문의
 
 const href = (t) => `instructor.html?id=${encodeURIComponent(t.id)}`;
 const roleOf = (t) => t.position || t.title;
@@ -157,72 +157,68 @@ async function renderB() {
   }).join('');
 }
 
-// ── C 프리미엄형 (피크마케팅 참고) ──────────────────
+// ── C 프리미엄형 (피크마케팅 홈페이지의 구성, 검정·흰색) ──────
+// 11/29 2차: 대호 "C 안은 AI 티 난다, 색감 같은 게" → 형광 파랑·번짐 배경·영문 큰 글씨·영문 머리말·번호 라벨·흑백 효과를 빼고,
+// 흐린 교실 사진(1280px) 대신 선명한 실제 강사 사진으로 첫 화면을 채운다.
 const C_STEPS = [
-  ['01 · Request', '요청 접수', '원하는 강사 유형, 주제, 대상 학년, 예산, 희망 일정을 알려 주세요. 전화로도 접수할 수 있습니다.'],
-  ['02 · Research', '1일 이내 통보', '보유 강사 풀과 전국 전문가 네트워크를 리서치해 1일 이내에 섭외 가능 여부와 견적을 알려 드립니다.'],
-  ['03 · Contract', '섭외 및 계약', '강사와 수업 조건을 협의하고 출연 계약까지 마무리합니다. 계약서 사본을 학교에 전달합니다.'],
-  ['04 · Class', '수업 진행·사후 관리', '일정 조율과 줌 화상강의 개설까지 지원하고, 수업 뒤 결과 보고와 강사비 정산을 마칩니다.'],
+  ['요청 접수', '원하는 강사 유형, 주제, 대상 학년, 예산, 희망 일정을 알려 주세요. 전화로도 접수할 수 있습니다.'],
+  ['1일 이내 통보', '보유 강사와 전국 전문가 네트워크를 찾아 1일 이내에 섭외 가능 여부와 견적을 알려 드립니다.'],
+  ['섭외 및 계약', '강사와 수업 조건을 협의하고 출연 계약까지 마무리합니다. 계약서 사본을 학교에 전달합니다.'],
+  ['수업 진행·사후 관리', '일정 조율과 줌 화상강의 개설까지 지원하고, 수업 뒤 결과 보고와 강사비 정산을 마칩니다.'],
 ];
 
 async function renderC() {
   const root = $('#home-alt');
   root.innerHTML = `<div class="c-home">
-    <section class="c-hero" style="background-image:url('assets/img/classroom.jpg')">
-      <div class="wrap c-hero-in">
-        <p class="c-eyebrow">EBS STAR · MENTOR · EXPERT MATCHING</p>
-        <p class="c-display">Meet the PRO<span>.</span></p>
+    <section class="wrap c-hero">
+      <div class="c-hero-text">
+        <p class="c-label">학교 · 기업 임직원 자녀교육 특강 · 교육청 영유아 부모연수</p>
         <h1>교육현장에 필요한 강사,<br>책임지고 섭외합니다.</h1>
-        <p class="c-lead">EBS 스타강사, 명사, 섭외하기 힘든 직업 현장의 전문가까지. 매칭부터 계약, 일정 조율, 사후 관리까지 전담 매니저가 함께합니다.</p>
-        <div class="c-actions"><a class="btn btn-primary btn-lg" href="instructors.html">강사 찾기 ${ICON.arrow}</a><a class="btn btn-line-white btn-lg" href="request.html?type=find">섭외 문의</a></div>
+        <p class="c-lead">EBS 스타강사, 명사, 섭외하기 힘든 직업 현장의 전문가를 SSAMZ PRO가 직접 찾아 섭외 매칭합니다. 매칭부터 계약, 일정 조율, 사후 관리까지 전담 매니저가 함께합니다.</p>
+        <div class="c-actions"><a class="btn btn-primary btn-lg" href="instructors.html">강사 찾기</a><a class="btn btn-outline btn-lg" href="request.html?type=find">섭외 문의</a></div>
       </div>
+      <div class="c-hero-photos" id="c-hero-photos"></div>
     </section>
-    <section class="c-stats"><div class="wrap c-stats-in" id="c-stats"></div></section>
+    <div class="wrap"><div class="c-stats" id="c-stats"></div></div>
     <section class="c-sec">
       <div class="wrap">
-        <p class="c-kicker">INSTRUCTORS</p>
-        <div class="c-head"><h2>찾기 힘든 강사를,<br><em>한 곳에서 섭외합니다.</em></h2><p>학교 · 교육청 · 기업 교육에 필요한 강사를 분야별로 모았습니다. 원하는 조건으로 바로 찾고, 없는 강사는 대신 찾아 드립니다.</p></div>
+        <div class="c-head"><h2>찾기 힘든 강사를<br>한 곳에서 섭외합니다</h2><p>학교 · 교육청 · 기업 교육에 필요한 강사를 분야별로 모았습니다. 원하는 조건으로 바로 찾고, 목록에 없는 강사는 대신 찾아 드립니다.</p></div>
         <div class="c-cats" id="c-cats"></div>
         <p class="c-sub-cats">자기주도 학습 코칭은 <a href="instructors.html?cat=self">자기주도기반</a>, 학교·기관 의무교육은 <a href="instructors.html?cat=legal">법정의무교육</a>에서 따로 찾을 수 있습니다.</p>
       </div>
     </section>
     <section class="c-sec c-dark">
       <div class="wrap">
-        <p class="c-kicker">PEOPLE</p>
-        <div class="c-head"><h2>현장의 강사진이<br>직접 찾아갑니다.</h2><p>방송과 강연, 직업 현장에서 활동하는 강사들이 학교와 기관의 교실로 찾아갑니다. 원격화상으로도 만날 수 있습니다.</p></div>
+        <div class="c-head"><h2>현장의 강사진이<br>직접 찾아갑니다</h2><p>방송과 강연, 직업 현장에서 활동하는 강사들이 학교와 기관의 교실로 찾아갑니다. 원격화상으로도 만날 수 있습니다.</p></div>
         <div class="c-people" id="c-people"></div>
         <p class="c-more"><a class="btn btn-line-white" href="instructors.html">강사 전체 보기 ${ICON.arrow}</a></p>
       </div>
     </section>
     <section class="c-sec c-gray">
       <div class="wrap">
-        <p class="c-kicker">PROCESS</p>
-        <div class="c-head"><h2>요청부터 수업까지,<br><em>한 팀이 끝까지.</em></h2><p>요청을 받은 날부터 수업이 끝날 때까지 담당 매니저 한 명이 이어서 맡습니다.</p></div>
-        <div class="c-steps">${C_STEPS.map(([k, h, p]) => `<div class="c-step"><small>${k}</small><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+        <div class="c-head"><h2>요청부터 수업까지<br>한 사람이 끝까지 맡습니다</h2><p>요청을 받은 날부터 수업이 끝날 때까지 담당 매니저 한 명이 이어서 맡습니다.</p></div>
+        <div class="c-steps">${C_STEPS.map(([h, t]) => `<div class="c-step"><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>
       </div>
     </section>
     <section class="c-sec">
       <div class="wrap">
-        <p class="c-kicker">VIDEO</p>
         <div class="c-head"><h2>강사 소개영상</h2><p>강사를 고르기 전에 소개영상으로 먼저 만나 보세요.</p></div>
         <div class="c-videos" id="c-videos"></div>
         <p class="c-more"><a class="btn btn-outline" href="videos.html">강사영상 모두 보기 ${ICON.arrow}</a></p>
       </div>
     </section>
-    <section class="c-sec c-dark c-ask">
-      <div class="wrap c-ask-in">
-        <a class="c-ask-card" href="request.html?type=find"><small>교육문의</small><strong>새로운 교육이 필요하신가요?</strong><span class="btn btn-primary">문의하기 ${ICON.arrow}</span></a>
-        <a class="c-ask-card" href="request.html"><small>섭외신청</small><strong>원하시는 강사님 일정이 궁금하다면?</strong><span class="btn btn-primary">바로 신청하기 ${ICON.arrow}</span></a>
-      </div>
-    </section>
+    <div class="wrap c-ask-wrap">${askHTML('문의하기')}</div>
   </div>`;
 
-  const [all, gEbs, gCeleb, gJob] = await Promise.all([
+  const [all, gEbs, gCeleb, gJob, heroes] = await Promise.all([
     instructors.counts(),
     instructors.list({ group: 'ebs', size: 3 }),
     instructors.list({ group: 'celeb', size: 3 }),
     instructors.list({ group: 'job', size: 3 }),
+    instructors.list({ cat: 'celeb', size: 4 }),
   ]);
+  const person = (t, cls) => `<a class="${cls}" href="${href(t)}">${avatarHTML(t, 'lg')}<p><b>${esc(t.name)}</b><small>${esc(roleOf(t))}</small></p></a>`;
+  $('#c-hero-photos').innerHTML = heroes.items.map((t) => person(t, 'c-hero-photo')).join('');
   $('#c-stats').innerHTML = [
     [all.all.toLocaleString(), '명', '강사 · 멘토'],
     [gEbs.total.toLocaleString(), '명', 'EBS 스타강사'],
@@ -230,18 +226,21 @@ async function renderC() {
     ['1', '일', '안에 섭외 가능 여부 통보'],
   ].map(([n, u, l]) => `<div class="c-stat"><b>${n}<span>${u}</span></b><p>${l}</p></div>`).join('');
 
-  const catCard = (id, kicker, res) => {
+  const catCard = (id, res) => {
     const c = CATEGORIES.find((x) => x.id === id);
     return `<a class="c-cat" href="instructors.html?group=${id}">
-      <small>${kicker}</small><h3>${esc(c.label)}</h3><p>${esc(c.desc)}</p>
+      <h3>${esc(c.label)}</h3><p>${esc(c.desc)}</p>
       <div class="c-faces">${res.items.map((t) => avatarHTML(t, 'md')).join('')}</div>
       <div class="c-cat-foot"><b>${res.total.toLocaleString()}명</b><span>강사 보기 ${ICON.arrow}</span></div>
     </a>`;
   };
-  $('#c-cats').innerHTML = [catCard('ebs', '01 · EBS STAR', gEbs), catCard('celeb', '02 · SPEAKER', gCeleb), catCard('job', '03 · EXPERT', gJob)].join('');
+  $('#c-cats').innerHTML = [catCard('ebs', gEbs), catCard('celeb', gCeleb), catCard('job', gJob)].join('');
 
-  const [celeb, ebs] = await Promise.all([instructors.list({ cat: 'celeb', size: 8 }), instructors.list({ cat: 'ebs', size: 4 })]);
-  $('#c-people').innerHTML = [...celeb.items, ...ebs.items].map((t) => `<a class="c-person" href="${href(t)}">${avatarHTML(t, 'lg')}<p><b>${esc(t.name)}</b><small>${esc(roleOf(t))}</small></p></a>`).join('');
+  const [celeb, ebs] = await Promise.all([instructors.list({ cat: 'celeb', size: 12 }), instructors.list({ cat: 'ebs', size: 4 })]);
+  // 첫 화면 사진 4명과 겹치지 않게
+  const shown = new Set(heroes.items.map((t) => t.id));
+  const people = [...celeb.items.filter((t) => !shown.has(t.id)).slice(0, 8), ...ebs.items];
+  $('#c-people').innerHTML = people.map((t) => person(t, 'c-person')).join('');
 
   const vids = await instructors.featuredVideos(3, 'ebs');
   $('#c-videos').innerHTML = vids.map((t) => {
