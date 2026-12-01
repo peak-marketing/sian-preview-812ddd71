@@ -61,7 +61,7 @@
     return '<div class="ph' + c + '"' + style + ' role="img" aria-label="' + esc(alt) + '">' + esc(alt) + '</div>';
   }
   function digits(p) { return String(p).replace(/[^0-9]/g, ''); }
-  function homeHref(hash) { return (PAGE === 'home' ? '' : 'index.html') + hash; }
+  function homeHref(hash) { return (PAGE === 'home' ? '' : 'home.html') + hash; }
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(dt) { dt = dt || new Date(); return dt.getFullYear() + '-' + two(dt.getMonth() + 1) + '-' + two(dt.getDate()); }
   function anim(i) { return ' data-anim' + (i ? ' style="--d:' + (Math.min(i, 6) * 0.12).toFixed(2) + 's"' : ''); }
@@ -140,15 +140,15 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
   }
   function otherHref() {
-    var file = location.pathname.split('/').pop() || 'index.html';
+    var file = location.pathname.split('/').pop() || 'home.html';
     var map = (C.variant && C.variant.map) || {};
     return C.variant.otherBase + (map[file] || file);
   }
   function logoHtml(light, swap) {
     var src = light && S.logoLight ? S.logoLight : S.logo;
-    if (!src) { return '<a class="logo logo-text" href="index.html">' + esc(S.name) + '</a>'; }
+    if (!src) { return '<a class="logo logo-text" href="home.html">' + esc(S.name) + '</a>'; }
     var second = swap && S.logoLight && S.logo ? '<img class="logo-img logo-img--on-light" src="' + esc(S.logo) + '" alt="" aria-hidden="true">' : '';
-    return '<a class="logo' + (second ? ' logo--swap' : '') + '" href="index.html"><img class="logo-img logo-img--on-dark" src="' + esc(src) + '" alt="' + esc(S.name) + '">' + second + '</a>';
+    return '<a class="logo' + (second ? ' logo--swap' : '') + '" href="home.html"><img class="logo-img logo-img--on-dark" src="' + esc(src) + '" alt="' + esc(S.name) + '">' + second + '</a>';
   }
   function clinicSubs(c) {
     if (c.tabs.length < 2) { return ''; }

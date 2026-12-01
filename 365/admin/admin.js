@@ -622,8 +622,8 @@
   ];
   var TITLES = {};
   NAV.forEach(function (g) { g[1].forEach(function (n) { TITLES[n[0]] = n[1]; }); });
-  var VIEW_PAGE = { dash: '../index.html', popup: '../index.html', banner: '../index.html', info: '../index.html#location',
-    doctor: '../index.html#doctor', gallery: '../index.html#tour', equip: '../index.html#equipment' };
+  var VIEW_PAGE = { dash: '../home.html', popup: '../home.html', banner: '../home.html', info: '../home.html#location',
+    doctor: '../home.html#doctor', gallery: '../home.html#tour', equip: '../home.html#equipment' };
   function shell() {
     if ($('.a-app')) { return; }
     root.innerHTML = '<div class="a-app"><aside class="a-side">' +
@@ -633,7 +633,7 @@
           g[1].map(function (n) { return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + n[1] + '</a>'; }).join('');
       }).join('') + '</nav></aside>' +
       '<main class="a-main"><header class="a-top"><h1 id="a-title"></h1><div class="a-top-r">' +
-      '<a class="a-btn a-btn--sm" id="a-view" href="../index.html" target="_blank" rel="noopener">홈페이지 보기</a>' +
+      '<a class="a-btn a-btn--sm" id="a-view" href="../home.html" target="_blank" rel="noopener">홈페이지 보기</a>' +
       '<a class="a-link" href="#login">로그아웃</a></div></header>' +
       '<div class="a-body" id="a-body"></div></main></div>';
   }
@@ -675,7 +675,7 @@
       if (on) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
     });
     setTitle(TITLES[r]);
-    $('#a-view').setAttribute('href', VIEW_PAGE[r] || '../index.html');
+    $('#a-view').setAttribute('href', VIEW_PAGE[r] || '../home.html');
     var body = $('#a-body');
     body.innerHTML = '';
     var box = document.createElement('div');
