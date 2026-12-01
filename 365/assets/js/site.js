@@ -188,25 +188,33 @@
       c.tabs.forEach(function (t) { clinicLinks.push('<a href="' + c.file + (c.tabs.length > 1 ? '#' + t.id : '') + '">' + esc(t.name) + icon('right') + '</a>'); });
     });
     var html = '<div class="mnav" id="mnav" hidden role="dialog" aria-modal="true" aria-label="전체 메뉴">' +
+      '<div class="mnav-dim" data-mnav-close></div><div class="mnav-panel">' +
       '<div class="mnav-top">' + logoHtml(true) + '<button class="mnav-close" type="button">' + icon('x') + '<span>닫기</span></button></div>' +
       '<div class="mnav-group"><h2>한의원 소개</h2><a href="' + homeHref('#doctor') + '">원장 소개' + icon('right') + '</a>' +
       '<a href="' + homeHref('#clinics') + '">진료과목' + icon('right') + '</a>' +
       '<a href="' + homeHref('#tour') + '">둘러보기' + icon('right') + '</a><a href="' + homeHref('#location') + '">진료시간 · 오시는 길' + icon('right') + '</a></div>' +
       '<div class="mnav-group"><h2>진료과목</h2>' + clinicLinks.join('') + '</div>' +
-      '<div class="mnav-actions">' +
-      '<a class="btn btn--primary btn--lg btn--block" ' + bookingAttrs('mobile-menu') + '>' + icon('cal') + '네이버 예약하기</a>' +
-      '<a class="btn btn--tel btn--lg btn--block" ' + telAttrs('mobile-menu') + '>' + icon('phone') + '전화 ' + esc(S.phone) + '</a>' +
-      (S.kakaoUrl ? '<a class="btn btn--kakao btn--lg btn--block" ' + kakaoAttrs('mobile-menu') + '>' + kakaoIcon() + '카카오톡 상담 · 예약</a>' : '') +
       '</div></div>';
     document.body.insertAdjacentHTML('beforeend', html);
     var menu = document.getElementById('mnav');
     var openBtn = document.querySelector('.menu-btn');
     var closeBtn = menu.querySelector('.mnav-close');
-    function open() { menu.hidden = false; document.body.classList.add('lock'); openBtn.setAttribute('aria-expanded', 'true'); closeBtn.focus(); }
-    function close(back) { menu.hidden = true; document.body.classList.remove('lock'); openBtn.setAttribute('aria-expanded', 'false'); if (back) { openBtn.focus(); } }
+    var shutTimer = null;
+    function open() {
+      clearTimeout(shutTimer);
+      menu.hidden = false; document.body.classList.add('lock'); openBtn.setAttribute('aria-expanded', 'true');
+      void menu.offsetWidth; menu.classList.add('is-open');
+      closeBtn.focus();
+    }
+    function close(back) {
+      menu.classList.remove('is-open'); document.body.classList.remove('lock'); openBtn.setAttribute('aria-expanded', 'false');
+      if (back) { openBtn.focus(); }
+      clearTimeout(shutTimer);
+      shutTimer = setTimeout(function () { if (!menu.classList.contains('is-open')) { menu.hidden = true; } }, REDUCED ? 0 : 320);
+    }
     openBtn.addEventListener('click', open);
     closeBtn.addEventListener('click', function () { close(true); });
-    menu.addEventListener('click', function (e) { if (e.target.closest('a')) { close(false); } });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a') || e.target.closest('[data-mnav-close]')) { close(false); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(true); } });
     if (QS.has('menu')) { open(); }
   }
@@ -316,7 +324,7 @@
       '</div></div></div>' +
       (E.show && equipShown.length
         ? '<div class="container equip-wrap" id="equipment"><div class="equip-head"' + anim(0) + '><h3 class="equip-title">' + esc(E.title) + '</h3>' + note(E.note) + '</div>' +
-          '<div class="equip equip--n' + Math.min(equipShown.length, 4) + '">' + equipShown.map(function (it, i) {
+          '<div class="equip equip--n' + Math.min(equipShown.length, 5) + '">' + equipShown.map(function (it, i) {
             return '<figure class="equip-item"' + anim(i) + '>' + media(it.img, it.imgLabel, '4/3') + '<figcaption>' + inl(it.name) + '</figcaption></figure>';
           }).join('') + '</div></div>'
         : '') +
@@ -422,15 +430,15 @@
     main.innerHTML = '<section class="section policy"><div class="container">' +
       head('', '비급여 진료비 · 개인정보처리방침 · 이용약관 · 환자의 권리와 의무') +
       '<section id="nonpay"><h2>비급여 진료비 안내</h2>' +
-      (npItems.length ? '' : block('[자료 대기] 항목 · 금액은 병원 제공. 「비급여 진료비용 등의 고지 지침」 별표 2 칸으로 게시하고 최종변경일을 적습니다')) +
+      (npItems.length ? '' : block('[자료 대기] 병원에서 쓰시는 비급여 진료비 목록을 받아 아래 표에 게시합니다.')) +
       note('[확인 필요] 고시 원문(보건복지부고시 제2023-192호) 재확인 — 첫 화면 찾기 쉬운 곳에 링크(맨 위 「비급여 진료비 안내」), 항목이 많으면 검색 기능') +
       '<div class="table-scroll"><table class="nonpay"><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + npRows + '</tbody></table></div>' +
-      '<p class="help">최종변경일: ' + (NP.date ? esc(NP.date) : inl('[자료 대기] 0000-00-00')) + '</p>' +
+      '<p class="help">최종변경일: ' + (NP.date ? esc(NP.date) : inl('[자료 대기] 목록을 받으면 적습니다')) + '</p>' +
       '<h3 class="policy-sub">제증명수수료</h3><div class="table-scroll"><table class="nonpay nonpay--s"><thead><tr><th scope="col">항목</th><th scope="col">비용</th><th scope="col">특이사항</th></tr></thead><tbody>' +
       certRows + '</tbody></table></div></section>' +
-      '<section id="privacy"><h2>개인정보처리방침</h2>' + block('[자료 대기] 개인정보보호위원회 「개인정보 처리방침 작성지침」으로 초안 → 병원 확인 후 게시. 처리 항목 · 목적 · 보유 기간 · 안전성 확보조치 · 처리 위탁(호스팅 · 메일 업체) · 자동 수집 장치(방문 통계)의 설치 · 운영 및 거부 방법 · 담당자 연락처') + '</section>' +
-      '<section id="terms"><h2>이용약관</h2>' + block('[자료 대기] 법정 의무는 확인되지 않음 — 병원이 원하면 게시') + '</section>' +
-      '<section id="rights"><h2>환자의 권리와 의무</h2>' + block('[자료 대기] 법정 게시는 병원 안(접수창구 · 대기실). 홈페이지는 선택 — 올리면 의료법 시행규칙 별표 1 문구 그대로') + '</section>' +
+      '<section id="privacy"><h2>개인정보처리방침</h2>' + block('[자료 대기] 오픈 전에 병원 정보(개인정보 보호책임자 등)를 받아 작성해 게시합니다.') + '</section>' +
+      '<section id="terms"><h2>이용약관</h2>' + block('[자료 대기] 병원에서 원하시면 게시합니다.') + '</section>' +
+      '<section id="rights"><h2>환자의 권리와 의무</h2>' + block('[자료 대기] 병원에서 원하시면 게시합니다.') + '</section>' +
       '</div></section>';
   }
   function jumpTo(y) {
@@ -545,10 +553,12 @@
     var staticLabel = label.textContent;
     var n = cards.length;
     var HOLD = 0.86;
-    var story = false, total = 0, active = 0, ticking = false;
-    var mq = window.matchMedia ? window.matchMedia('(min-width: 1024px) and (min-height: 600px)') : null;
+    var mode = '', total = 0, step = 0, active = 0, ticking = false;
+    var mqPc = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+    var mqTall = window.matchMedia ? window.matchMedia('(min-height: 600px)') : null;
     function clamp(v) { return Math.max(0, Math.min(1, v)); }
     function stickyTop() { return parseInt(getComputedStyle(ROOT).getPropertyValue('--sticky-top'), 10) || 0; }
+    function scrolling() { return mode === 'story' || mode === 'mstory'; }
     function setActive(i, dir) {
       var changed = i !== active;
       active = i;
@@ -559,18 +569,18 @@
         t.tabIndex = on ? 0 : -1;
       });
       cards.forEach(function (c, k) {
-        var on = k === i;
+        var on = k === i, shown = mode === 'stack' || on;
         c.classList.toggle('is-on', on);
-        c.setAttribute('aria-hidden', String(!on));
-        Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.tabIndex = on ? 0 : -1; });
-        if (!story) {
+        c.setAttribute('aria-hidden', String(!shown));
+        Array.prototype.forEach.call(c.querySelectorAll('a'), function (a) { a.tabIndex = shown ? 0 : -1; });
+        if (mode === 'tabs') {
           c.hidden = !on;
           c.classList.remove('is-enter', 'is-enter-back');
           if (on && changed && dir) { void c.offsetWidth; c.classList.add(dir > 0 ? 'is-enter' : 'is-enter-back'); }
         }
       });
       count.textContent = two(i + 1) + ' / ' + two(n);
-      if (!story) {
+      if (mode === 'tabs') {
         bar.style.transform = 'scaleX(' + ((i + 1) / n).toFixed(3) + ')';
         if (changed && tabsBox.scrollWidth > tabsBox.clientWidth + 2) {
           var t = tabs[i];
@@ -579,42 +589,53 @@
       }
     }
     function update() {
-      if (!story) { return; }
+      if (!scrolling()) { return; }
       var p = total > 0 ? clamp((stickyTop() - pin.getBoundingClientRect().top) / total) : 0;
-      var phase = Math.min(n - 1, (p / HOLD) * (n - 1));
-      var W = deck.clientWidth, Hd = deck.clientHeight;
-      cards.forEach(function (c, i) {
-        var rel = i - phase, x, y, r, s, o;
-        if (rel >= 0) {
-          var d = Math.min(rel, 3);
-          x = d * 24; y = d * 12; r = d * 2.2; s = 1 - d * 0.045; o = rel > 2 ? Math.max(0, 3 - rel) : 1;
-        } else {
-          var l = Math.min(1, -rel);
-          x = -l * W * 0.16; y = -l * Hd * 1.02; r = -l * 9; s = 1 - l * 0.06; o = 1 - l;
-        }
-        c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + r.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
-        c.style.opacity = o.toFixed(3);
-        c.style.zIndex = String(n - i);
-      });
+      var phase = n > 1 ? Math.min(n - 1, (p / HOLD) * (n - 1)) : 0;
+      if (mode === 'mstory') {
+        deck.style.transform = 'translate3d(' + (-phase * step).toFixed(1) + 'px,0,0)';
+      } else {
+        var W = deck.clientWidth, Hd = deck.clientHeight;
+        cards.forEach(function (c, i) {
+          var rel = i - phase, x, y, r, s, o;
+          if (rel >= 0) {
+            var d = Math.min(rel, 3);
+            x = d * 24; y = d * 12; r = d * 2.2; s = 1 - d * 0.045; o = rel > 2 ? Math.max(0, 3 - rel) : 1;
+          } else {
+            var l = Math.min(1, -rel);
+            x = -l * W * 0.16; y = -l * Hd * 1.02; r = -l * 9; s = 1 - l * 0.06; o = 1 - l;
+          }
+          c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + r.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
+          c.style.opacity = o.toFixed(3);
+          c.style.zIndex = String(n - i);
+        });
+      }
       bar.style.transform = 'scaleX(' + Math.max(0.02, p).toFixed(4) + ')';
       var next = Math.min(n - 1, Math.round(phase));
       if (next !== active) { setActive(next, 0); }
     }
     function measure() {
-      var want = !REDUCED && !!mq && mq.matches;
-      if (want !== story) {
-        story = want;
-        sec.classList.toggle('is-story', story);
-        if (!story) {
-          pin.style.height = '';
-          cards.forEach(function (c) { c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; });
-        }
-        cards.forEach(function (c, k) { c.hidden = story ? false : k !== active; });
+      var pc = !!mqPc && mqPc.matches;
+      var want = pc ? (!REDUCED && (!mqTall || mqTall.matches) ? 'story' : 'tabs') : (REDUCED ? 'stack' : 'mstory');
+      if (want !== mode) {
+        mode = want;
+        sec.classList.toggle('is-story', mode === 'story');
+        sec.classList.toggle('is-mstory', mode === 'mstory');
+        sec.classList.toggle('is-stack', mode === 'stack');
+        pin.style.height = '';
+        deck.style.transform = '';
+        cards.forEach(function (c, k) { c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; c.hidden = mode === 'tabs' ? k !== active : false; });
       }
-      label.textContent = story ? 'SCROLL' : (window.innerWidth < 768 ? 'SWIPE' : staticLabel);
-      if (story) {
+      label.textContent = mode === 'story' ? 'SCROLL' : staticLabel;
+      if (mode === 'story') {
         total = Math.round((n - 1) * Math.max(300, window.innerHeight * 0.48) / HOLD);
         pin.style.height = (stage.offsetHeight + total) + 'px';
+        update();
+      } else if (mode === 'mstory') {
+        step = cards[0].offsetWidth + (parseFloat(getComputedStyle(deck).columnGap) || 16);
+        total = Math.round((n - 1) * step / HOLD);
+        pin.style.height = (stage.offsetHeight + total) + 'px';
+        setActive(active, 0);
         update();
       } else {
         setActive(active, 0);
@@ -623,9 +644,9 @@
     function go(i, focus) {
       i = Math.max(0, Math.min(n - 1, i));
       if (focus) { tabs[i].focus({ preventScroll: true }); }
-      if (story) {
+      if (scrolling()) {
         var top = pin.getBoundingClientRect().top + window.pageYOffset - stickyTop();
-        window.scrollTo({ top: Math.round(top + total * HOLD * (i / (n - 1))) + 2, behavior: REDUCED ? 'auto' : 'smooth' });
+        window.scrollTo({ top: Math.round(top + total * HOLD * (n > 1 ? i / (n - 1) : 0)) + 2, behavior: REDUCED ? 'auto' : 'smooth' });
       } else if (i !== active) {
         setActive(i, i > active ? 1 : -1);
       }
@@ -642,16 +663,31 @@
       go(i, true);
     });
     var sx = 0, sy = 0;
-    deck.addEventListener('touchstart', function (e) { if (story) { return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    deck.addEventListener('touchstart', function (e) { if (mode !== 'tabs') { return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     deck.addEventListener('touchend', function (e) {
-      if (story) { return; }
+      if (mode !== 'tabs') { return; }
       var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { go(active + (dx < 0 ? 1 : -1), false); }
     }, { passive: true });
-    window.addEventListener('scroll', function () { if (story && !ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); } }, { passive: true });
+    window.addEventListener('scroll', function () { if (scrolling() && !ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); } }, { passive: true });
     window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
     measure();
+  }
+  function initTileLight() {
+    var tiles = Array.prototype.slice.call(document.querySelectorAll('.ctile'));
+    if (!tiles.length || !window.matchMedia || !window.matchMedia('(hover: none)').matches || !('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-lit', en.isIntersecting); });
+    }, { rootMargin: '-40% 0px -40% 0px', threshold: 0 });
+    tiles.forEach(function (t) { io.observe(t); });
+  }
+  function initSnav() {
+    var ul = document.querySelector('.snav ul');
+    var cur = ul && ul.querySelector('a[aria-current="page"]');
+    if (!cur) { return; }
+    var li = cur.parentNode;
+    if (li.offsetLeft + li.offsetWidth > ul.clientWidth - 24) { ul.scrollLeft = Math.max(0, li.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2); }
   }
   function initHeader() {
     var head = document.querySelector('.site-header');
@@ -840,6 +876,8 @@
   window.addEventListener('resize', sizeHero);
   initHero();
   initStories();
+  initSnav();
+  initTileLight();
   initTourPin();
   initParallax();
   initJump();
