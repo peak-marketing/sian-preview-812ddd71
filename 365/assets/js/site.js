@@ -99,10 +99,11 @@
       ? '<a class="btn btn--kakao btn--lg' + (cls ? ' ' + cls : '') + '" ' + kakaoAttrs(loc) + '>' + kakaoIcon() + '카카오톡 상담</a>'
       : '';
   }
-  function head(en, title, accent, extra, cls) {
+  function head(en, title, accent, extra, cls, tag) {
+    var h = tag || 'h2';
     return '<div class="head' + (cls ? ' ' + cls : '') + '"' + anim(0) + '>' +
       (en ? '<span class="en">' + esc(en) + '</span>' : '') +
-      (accent ? '<h2 class="title title--kick"><small>' + title + '</small>' + accent + '</h2>' : '<h2 class="title">' + title + '</h2>') + (extra || '') + '</div>';
+      (accent ? '<' + h + ' class="title title--kick"><small>' + title + '</small>' + accent + '</' + h + '>' : '<' + h + ' class="title">' + title + '</' + h + '>') + (extra || '') + '</div>';
   }
   function note(x) { return x ? '<p class="proto-note">' + inl(x) + '</p>' : ''; }
   function hoursTable() {
@@ -117,7 +118,13 @@
       '<dl class="hours2">' + S.hours.map(function (h) { return '<div><dt>' + esc(h[0]) + '</dt><dd>' + esc(h[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<p class="loc-sm">접수 마감 · ' + esc(S.reception) + '</p>' + (S.closed ? '<p class="loc-sm loc-off">휴진 · ' + inl(S.closed) + '</p>' : '') + '</div></div>' +
       '<div class="loc-row"' + anim(2) + '><h3>오시는 길</h3><div class="loc-val"><p class="addr">' + esc(S.address) + (S.addressNote ? '<small>' + esc(S.addressNote) + '</small>' : '') + '</p>' +
-      S.directions.map(function (d) { return '<p class="loc-sm"><b>' + esc(d.label) + '</b>' + inl(d.text) + '</p>'; }).join('') + '</div></div>' +
+      (function () {
+        var last = '';
+        return S.directions.map(function (d) {
+          if (d.label) { last = d.label; return '<p class="loc-sm"><b>' + esc(d.label) + '</b>' + inl(d.text) + '</p>'; }
+          return '<p class="loc-sm loc-sm--cont"><b class="loc-ghost" aria-hidden="true">' + esc(last) + '</b>' + inl(d.text) + '</p>';
+        }).join('');
+      })() + '</div></div>' +
       '<div class="loc-row loc-row--tel"' + anim(3) + '><h3>전화문의</h3><div class="loc-val"><a class="loc-tel" ' + telAttrs(pre) + '>' + esc(S.phone) + '</a></div></div>' +
       '</div>' +
       '<div class="loc-map"' + anim(1) + '>' +
@@ -242,8 +249,8 @@
   function renderFooter() {
     var html = '<footer class="site-footer"><div class="container">' +
       '<div class="f-top">' + (S.logoLight ? '<p class="f-logo"><img src="' + esc(S.logoLight) + '" alt="' + esc(S.name) + '"></p>' : '<p class="f-name">' + esc(S.name) + '</p>') +
-      '<ul class="f-links"><li><a href="policy.html#nonpay">비급여 진료비 안내</a></li><li><a class="is-strong" href="policy.html#privacy">개인정보처리방침</a></li>' +
-      '<li><a href="policy.html#terms">이용약관</a></li><li><a href="policy.html#rights">환자의 권리와 의무</a></li><li><a ' + blogAttrs('', 'footer') + '>네이버 블로그</a></li></ul></div>' +
+      '<ul class="f-links"><li><a href="nonpay.html">비급여 진료비 안내</a></li><li><a class="is-strong" href="privacy.html">개인정보처리방침</a></li>' +
+      '<li><a ' + blogAttrs('', 'footer') + '>네이버 블로그</a></li></ul></div>' +
       '<div class="f-info"><span>' + esc(S.name) + '</span><span>대표자 ' + esc(S.ceo) + '</span>' +
       '<span>주소 ' + (S.bizAddress ? esc(S.bizAddress) : esc(S.address) + (S.addressNote ? ' (' + esc(S.addressNote) + ')' : '')) + '</span><span>전화 ' + esc(S.phone) + '</span>' +
       '<span>사업자등록번호 ' + (S.bizNo ? esc(S.bizNo) : '<span class="tbd-inline">자료 대기</span>') + '</span></div>' +
@@ -273,7 +280,7 @@
     var ctrl = banners.length > 1
       ? '<div class="hero-ctrl" aria-hidden="true"><span class="hero-count"><b data-cur>01</b><span class="hero-prog"><i data-prog></i></span>' + two(banners.length) + '</span></div>'
       : '';
-    var hero = '<section class="hero" aria-label="메인 배너" data-hero>' + slides + ctrl +
+    var hero = '<section class="hero" aria-label="메인 배너" data-hero><h1 class="sr-only">' + esc(S.name) + '</h1>' + slides + ctrl +
       '<span class="hero-scroll" aria-hidden="true">SCROLL</span></section>';
     var D = H.doctor;
     var doctor = '<section class="doctor-band on-dark" id="doctor">' +
@@ -373,7 +380,8 @@
           return '<div class="method"' + anim(i) + '>' +
             (m.img ? '<div class="method-photo">' + media(m.img, m.imgLabel || m.name, '3/2', 'method-img') + '<span class="method-no">' + two(i + 1) + '</span>' + name + '</div>' : '') +
             '<div class="method-body">' + (m.img ? '' : name) + (m.desc ? block(m.desc) : '') + (m.more ? '<p class="method-more">' + inl(m.more) + '</p>' : '') + '</div></div>';
-        }).join('') + '</div></div></section>');
+        }).join('') + '</div>' +
+        (t.methodsFoot ? '<p class="methods-foot"' + anim(2) + '>' + inl(t.methodsFoot) + '</p>' : '') + '</div></section>');
     }
     if (t.note) {
       out.push('<section class="note-band on-dark"><div class="container">' +
@@ -418,28 +426,53 @@
     var hours = locationSection('clinic-' + key);
     main.innerHTML = hero + jump + parts + cta + hours;
   }
-  function renderPolicy(main) {
-    var cols = ['분류', '항목', '구분', '비용', '최저비용', '최고비용', '치료재료대 포함 여부', '약제비 포함 여부', '특이사항'];
-    var row = function (n) { return '<tr><td>' + inl('[자료 대기] 분류') + '</td><td>' + inl('[자료 대기] 항목 ' + n) + '</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>'; };
-    var NP = C.nonpay || {};
-    var npItems = (NP.items || []).filter(function (r) { return r && (r.name || r.cat); });
-    var npCerts = (NP.certs || []).filter(function (r) { return r && r.name; });
-    var td = function (v) { return '<td>' + (v ? esc(v) : '—') + '</td>'; };
-    var npRows = npItems.length ? npItems.map(function (r) { return '<tr>' + td(r.cat) + td(r.name) + td(r.kind) + td(r.price) + td(r.min) + td(r.max) + td(r.material) + td(r.drug) + td(r.note) + '</tr>'; }).join('') : row(1) + row(2);
-    var certRows = npCerts.length ? npCerts.map(function (r) { return '<tr>' + td(r.name) + td(r.price) + td(r.note) + '</tr>'; }).join('') : '<tr><td>' + inl('[자료 대기] 진단서 등') + '</td><td>—</td><td>—</td></tr>';
+  function renderLegal(main, which) {
+    var body;
+    if (which === 'privacy') {
+      var PV = C.privacy || {};
+      var pvList = function (arr, tagName) { return '<' + tagName + ' class="pp-list">' + arr.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</' + tagName + '>'; };
+      var pvHtml = (PV.sections && PV.sections.length)
+        ? (PV.intro ? block(PV.intro, 'p', 'pp-intro') : '') + PV.sections.map(function (s) {
+          return '<div class="pp-sec"><h2 class="policy-sub">' + esc(s.h) + '</h2>' +
+            [].concat(s.p || []).map(function (x) { return block(x); }).join('') +
+            (s.list ? pvList(s.list, 'ol') : '') + (s.bullets ? pvList(s.bullets, 'ul') : '') +
+            (s.table ? '<div class="table-scroll"><table class="nonpay nonpay--s"><thead><tr>' + s.table.head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+              s.table.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inl(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '') +
+            '</div>';
+        }).join('')
+        : block('[자료 대기] 오픈 전에 병원 정보(개인정보 보호책임자 등)를 받아 작성해 게시합니다.');
+      body = '<section id="privacy">' + pvHtml + '</section>';
+    } else {
+      var cols = ['분류', '항목', '구분', '비용', '최저비용', '최고비용', '치료재료대 포함 여부', '약제비 포함 여부', '특이사항'];
+      var row = function (n) { return '<tr><td>' + inl('[자료 대기] 분류') + '</td><td>' + inl('[자료 대기] 항목 ' + n) + '</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>'; };
+      var NP = C.nonpay || {};
+      var npItems = (NP.items || []).filter(function (r) { return r && (r.name || r.cat); });
+      var npCerts = (NP.certs || []).filter(function (r) { return r && r.name; });
+      var td = function (v) { return v ? '<td>' + esc(v) + '</td>' : '<td class="is-empty">—</td>'; };
+      var KEYS = ['cat', 'name', 'kind', 'price', 'min', 'max', 'material', 'drug', 'note'];
+      var show = KEYS.map(function (k, i) { return !npItems.length || i < 2 || k === 'price' || npItems.some(function (r) { return r[k]; }); });
+      cols = cols.filter(function (c, i) { return show[i]; });
+      var npRows = npItems.length ? npItems.map(function (r, j) {
+        var first = !j || r.cat !== npItems[j - 1].cat, span = 1;
+        if (first) { while (npItems[j + span] && npItems[j + span].cat === r.cat) { span++; } }
+        return '<tr' + (first ? ' class="np-group"' : '') + '>' + KEYS.map(function (k, i) {
+          if (!show[i]) { return ''; }
+          if (k === 'cat') { return first ? '<th scope="rowgroup"' + (span > 1 ? ' rowspan="' + span + '"' : '') + '>' + esc(r.cat || '') + '</th>' : ''; }
+          if (k === 'price') { return '<td class="np-price">' + (r.price ? esc(r.price) : '—') + '</td>'; }
+          return td(r[k]);
+        }).join('') + '</tr>';
+      }).join('') : row(1) + row(2);
+      var certRows = npCerts.length ? npCerts.map(function (r) { return '<tr>' + td(r.name) + td(r.price) + td(r.note) + '</tr>'; }).join('') : '<tr><td>' + inl('[자료 대기] 진단서 등') + '</td><td>—</td><td>—</td></tr>';
+      body = '<section id="nonpay">' +
+        (npItems.length ? '' : block('[자료 대기] 병원에서 쓰시는 비급여 진료비 목록을 받아 아래 표에 게시합니다.')) +
+        note('[확인 필요] 고시 원문(보건복지부고시 제2023-192호) 재확인 — 첫 화면 찾기 쉬운 곳에 링크(맨 아래 「비급여 진료비 안내」), 항목이 많으면 검색 기능') +
+        '<div class="table-scroll"><table class="nonpay' + (cols.length <= 6 ? ' nonpay--fit' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + npRows + '</tbody></table></div>' +
+        '<p class="help">최종변경일: ' + (NP.date ? esc(NP.date) : inl('[자료 대기] 목록을 받으면 적습니다')) + '</p>' +
+        '<h2 class="policy-sub">제증명수수료</h2><div class="table-scroll"><table class="nonpay nonpay--s"><thead><tr><th scope="col">항목</th><th scope="col">비용</th><th scope="col">특이사항</th></tr></thead><tbody>' +
+        certRows + '</tbody></table></div></section>';
+    }
     main.innerHTML = '<section class="section policy"><div class="container">' +
-      head('', '비급여 진료비 · 개인정보처리방침 · 이용약관 · 환자의 권리와 의무') +
-      '<section id="nonpay"><h2>비급여 진료비 안내</h2>' +
-      (npItems.length ? '' : block('[자료 대기] 병원에서 쓰시는 비급여 진료비 목록을 받아 아래 표에 게시합니다.')) +
-      note('[확인 필요] 고시 원문(보건복지부고시 제2023-192호) 재확인 — 첫 화면 찾기 쉬운 곳에 링크(맨 위 「비급여 진료비 안내」), 항목이 많으면 검색 기능') +
-      '<div class="table-scroll"><table class="nonpay"><thead><tr>' + cols.map(function (c) { return '<th scope="col">' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + npRows + '</tbody></table></div>' +
-      '<p class="help">최종변경일: ' + (NP.date ? esc(NP.date) : inl('[자료 대기] 목록을 받으면 적습니다')) + '</p>' +
-      '<h3 class="policy-sub">제증명수수료</h3><div class="table-scroll"><table class="nonpay nonpay--s"><thead><tr><th scope="col">항목</th><th scope="col">비용</th><th scope="col">특이사항</th></tr></thead><tbody>' +
-      certRows + '</tbody></table></div></section>' +
-      '<section id="privacy"><h2>개인정보처리방침</h2>' + block('[자료 대기] 오픈 전에 병원 정보(개인정보 보호책임자 등)를 받아 작성해 게시합니다.') + '</section>' +
-      '<section id="terms"><h2>이용약관</h2>' + block('[자료 대기] 병원에서 원하시면 게시합니다.') + '</section>' +
-      '<section id="rights"><h2>환자의 권리와 의무</h2>' + block('[자료 대기] 병원에서 원하시면 게시합니다.') + '</section>' +
-      '</div></section>';
+      head('', which === 'privacy' ? '개인정보처리방침' : '비급여 진료비 안내', '', '', 'head--page', 'h1') + body + '</div></section>';
   }
   function jumpTo(y) {
     var prev = ROOT.style.scrollBehavior;
@@ -865,7 +898,8 @@
   var main = document.getElementById('main');
   if (main) {
     if (PAGE === 'home') { renderHome(main); }
-    else if (PAGE === 'policy') { renderPolicy(main); }
+    else if (PAGE === 'nonpay' || PAGE === 'privacy') { renderLegal(main, PAGE); }
+    else if (PAGE === 'policy') { renderLegal(main, 'nonpay'); }
     else if (CL[PAGE]) { renderClinic(main, PAGE); }
   }
   renderFooter();
