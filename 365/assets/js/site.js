@@ -12,9 +12,10 @@
     });
     return t;
   }
+  var SERVER = !!window.SERVER_MODE;
   try {
-    var adminOv = new URLSearchParams(location.search).has('noadmin') ? null : JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null');
-    if (adminOv && typeof adminOv === 'object') { deepMerge(C, adminOv); ADMIN_ON = true; }
+    var adminOv = SERVER ? (window.CONTENT_OVERRIDES || {}) : (new URLSearchParams(location.search).has('noadmin') ? null : JSON.parse(localStorage.getItem(ADMIN_KEY) || 'null'));
+    if (adminOv && typeof adminOv === 'object') { deepMerge(C, adminOv); ADMIN_ON = !SERVER; }
   } catch (err) {   }
   var S = C.site;
   var CL = C.clinics;
@@ -24,6 +25,7 @@
   var DEBUG = QS.has('debug');
   var ROOT = document.documentElement;
   if (QS.has('clean')) { ROOT.classList.add('clean'); }
+  var CLEAN = ROOT.classList.contains('clean');
   var REDUCED = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || QS.has('noanim');
   if (QS.has('vh')) { ROOT.classList.add('shot'); ROOT.style.setProperty('--screen-h', (parseInt(QS.get('vh'), 10) || 844) + 'px'); }
   if (!REDUCED && 'IntersectionObserver' in window) { ROOT.classList.add('js-anim'); }
@@ -41,7 +43,7 @@
     }
     return { tag: null, text: s };
   }
-  function chip(tag) { return tag ? '<span class="chip chip--' + tag + '">' + TAG_LABEL[tag] + '</span>' : ''; }
+  function chip(tag) { return tag && !CLEAN ? '<span class="chip chip--' + tag + '">' + TAG_LABEL[tag] + '</span>' : ''; }
   function inl(s) {
     var p = parse(s);
     if (p.tag === 'wait') { return '<span class="tbd-inline">' + esc(p.text) + '</span>' + chip('wait'); }
@@ -105,7 +107,7 @@
       (en ? '<span class="en">' + esc(en) + '</span>' : '') +
       (accent ? '<' + h + ' class="title title--kick"><small>' + title + '</small>' + accent + '</' + h + '>' : '<' + h + ' class="title">' + title + '</' + h + '>') + (extra || '') + '</div>';
   }
-  function note(x) { return x ? '<p class="proto-note">' + inl(x) + '</p>' : ''; }
+  function note(x) { return x && !CLEAN ? '<p class="proto-note">' + inl(x) + '</p>' : ''; }
   function hoursTable() {
     return '<table class="hours"><caption class="sr-only">진료시간</caption><tbody>' +
       S.hours.map(function (h) { return '<tr><th scope="row">' + esc(h[0]) + '</th><td>' + esc(h[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -128,9 +130,11 @@
       '<div class="loc-row loc-row--tel"' + anim(3) + '><h3>전화문의</h3><div class="loc-val"><a class="loc-tel" ' + telAttrs(pre) + '>' + esc(S.phone) + '</a></div></div>' +
       '</div>' +
       '<div class="loc-map"' + anim(1) + '>' +
-      '<a class="map-link" href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map" aria-label="네이버 지도에서 365바로그한의원 위치 보기 (새 창)">' +
-      (S.mapImg ? '<img src="' + esc(S.mapImg) + '" alt="365바로그한의원 위치 지도 — 굴포천역 8번 출구 근처" loading="lazy">' : '<span class="ph">지도 자리</span>') +
-      '<span class="map-credit" aria-hidden="true">© NAVER Corp.</span></a>' +
+      '<div class="naver-map" data-naver-map hidden role="region" aria-label="' + esc(S.name) + ' 위치 지도"></div>' +
+      '<a class="map-fallback" data-map-fallback href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map">' +
+      icon('pin') + '<span class="mf-t">네이버 지도에서 위치 보기</span><span class="mf-a">' + esc(S.address) + '</span>' +
+      '<span class="mf-go">지도 열기' + icon('right') + '</span></a>' +
+      '<a class="map-more" data-map-more href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map-more" hidden>네이버 지도에서 크게 보기' + icon('right') + '</a>' +
       note(S.mapNote) + '</div>' +
       '</div></section>';
   }
@@ -176,9 +180,9 @@
       ORDER.map(function (k) { var c = CL[k]; return '<li><a href="' + c.file + '"' + (PAGE === k ? ' aria-current="page"' : '') + '>' + esc(c.menu) + '</a></li>'; }).join('') +
       '</ul></nav>';
     var html = '<a class="skip-link" href="#main">본문 바로가기</a>' +
-      '<div class="proto-bar">' + (C.variant ? '<b>' + esc(C.variant.label) + '</b> · <a href="' + esc(otherHref()) + '">' + esc(C.variant.otherLabel) + ' →</a> · ' : '') +
+      (CLEAN ? '' : '<div class="proto-bar">' + (C.variant ? '<b>' + esc(C.variant.label) + '</b> · <a href="' + esc(otherHref()) + '">' + esc(C.variant.otherLabel) + ' →</a> · ' : '') +
       '구성 확인용 틀 · 점선 상자 = 자료 대기 · <a href="?clean">표시 숨기고 보기</a>' +
-        (ADMIN_ON ? ' · <b>관리자 화면에서 바꾼 내용</b> 보는 중 (<a href="?noadmin">원래 내용</a>)' : '') + '</div>' +
+        (ADMIN_ON ? ' · <b>관리자 화면에서 바꾼 내용</b> 보는 중 (<a href="?noadmin">원래 내용</a>)' : '') + '</div>') +
       '<header class="site-header"><div class="container">' +
       '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav">' + icon('menu') + '<span>메뉴</span></button>' +
       logoHtml(true, true) +
@@ -269,7 +273,7 @@
         : b.link === 'booking'
           ? '<a class="btn btn--primary btn--lg" ' + bookingAttrs('banner-' + n) + '>' + icon('cal') + esc(b.btn) + '</a>'
           : '<a class="btn btn--gold btn--lg" href="' + esc(b.link) + '" data-track="banner" data-loc="banner-' + n + '">' + esc(b.btn) + icon('right') + '</a>';
-      return '<div class="hero-slide' + (b.textSide === 'right' ? ' hero-slide--right' : '') + '" data-slide role="group" aria-roledescription="배너" aria-label="' + n + ' / ' + banners.length + '"' + (i ? ' hidden' : '') + '>' +
+      return '<div class="hero-slide' + (i ? '' : ' is-on') + (b.textSide === 'right' ? ' hero-slide--right' : '') + '" data-slide role="group" aria-roledescription="배너" aria-label="' + n + ' / ' + banners.length + '"' + (i ? ' hidden' : '') + '>' +
         (b.imgMobile
           ? '<div class="media hero-img"><picture><source media="(max-width: 767px)" srcset="' + esc(b.imgMobile) + '"><img src="' + esc(b.img) + '" alt="' + esc(parse(b.imgLabel).text) + '"></picture></div>'
           : media(b.img, b.imgLabel, null, 'hero-img')) +
@@ -479,6 +483,49 @@
     ROOT.style.scrollBehavior = 'auto';
     window.scrollTo(0, Math.max(0, y));
     ROOT.style.scrollBehavior = prev;
+  }
+  function initNaverMap() {
+    var box = document.querySelector('[data-naver-map]');
+    if (!box || !S.mapKeyId || !S.mapLat || !S.mapLng) { return; }
+    var fallback = document.querySelector('[data-map-fallback]');
+    var more = document.querySelector('[data-map-more]');
+    var done = false, timer = null;
+    function fail() {
+      if (done) { return; }
+      done = true; clearTimeout(timer);
+      box.hidden = true;
+      if (fallback) { fallback.hidden = false; }
+      if (more) { more.hidden = true; }
+    }
+    function draw() {
+      if (done) { return; }
+      if (!(window.naver && window.naver.maps)) { fail(); return; }
+      done = true; clearTimeout(timer);
+      try {
+        box.hidden = false;
+        var center = new window.naver.maps.LatLng(S.mapLat, S.mapLng);
+        var map = new window.naver.maps.Map(box, { center: center, zoom: 17, zoomControl: true, scrollWheel: false });
+        new window.naver.maps.Marker({ position: center, map: map, title: S.name });
+        if (fallback) { fallback.hidden = true; }
+        if (more) { more.hidden = false; }
+        setTimeout(function () { if (!box.querySelector('img')) { done = false; fail(); } }, 4000);
+      } catch (err) { done = false; fail(); }
+    }
+    function load() {
+      window.navermap_authFailure = fail;
+      var s = document.createElement('script');
+      s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + encodeURIComponent(S.mapKeyId);
+      s.async = true;
+      s.onload = draw;
+      s.onerror = fail;
+      timer = setTimeout(fail, 10000);
+      document.head.appendChild(s);
+    }
+    if (!('IntersectionObserver' in window)) { load(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); load(); }
+    }, { rootMargin: '400px 0px' });
+    io.observe(box.parentNode);
   }
   function initAnim() {
     if (!ROOT.classList.contains('js-anim')) { return; }
@@ -870,8 +917,24 @@
       localStorage.setItem(STAT_KEY, JSON.stringify(st));
     } catch (err) {   }
   }
-  function statPopup(id) { statBump(function (day) { var p = day.pop[id] = day.pop[id] || { c: 0 }; p.c = (p.c || 0) + 1; }); }
+  function beacon(o) {
+    try {
+      var body = JSON.stringify(o);
+      if (navigator.sendBeacon) { navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })); }
+      else { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); }
+    } catch (err) {   }
+  }
+  function statPopup(id) {
+    if (SERVER) { beacon({ k: 'pop', id: id }); return; }
+    statBump(function (day) { var p = day.pop[id] = day.pop[id] || { c: 0 }; p.c = (p.c || 0) + 1; });
+  }
   function statPage() {
+    if (SERVER) {
+      var nv = false;
+      try { var today = ymd(); nv = localStorage.getItem('365_vday') !== today; localStorage.setItem('365_vday', today); } catch (err) { nv = false; }
+      beacon({ k: 'pv', nv: nv });
+      return;
+    }
     statBump(function (day) {
       day.pv = (day.pv || 0) + 1;
       var first = true;
@@ -884,7 +947,7 @@
   function track(ev, loc) {
     var rec = { event: ev, loc: loc || '', page: PAGE, time: new Date().toISOString() };
     window.__stats.push(rec);
-    statBump(function (day) { day.ev[ev] = (day.ev[ev] || 0) + 1; });
+    if (SERVER) { beacon({ k: 'ev', ev: ev }); } else { statBump(function (day) { day.ev[ev] = (day.ev[ev] || 0) + 1; }); }
     if (window.console && console.info) { console.info('[통계 자리]', rec.event, rec.loc, rec.page); }
     if (DEBUG) { toast('통계: ' + (EVENT_NAME[ev] || ev) + ' · ' + (loc || '')); }
   }
@@ -894,15 +957,17 @@
     var bk = e.target.closest('a[data-link="booking"]');
     if (bk && !S.bookingUrl) { e.preventDefault(); if (!DEBUG) { toast('네이버 예약 링크를 받으면 연결됩니다 (자료 대기)'); } }
   });
+  var PRE = ROOT.getAttribute('data-pre');
   renderHeader();
   var main = document.getElementById('main');
-  if (main) {
+  if (main && PRE !== ymd()) {
     if (PAGE === 'home') { renderHome(main); }
     else if (PAGE === 'nonpay' || PAGE === 'privacy') { renderLegal(main, PAGE); }
     else if (PAGE === 'policy') { renderLegal(main, 'nonpay'); }
     else if (CL[PAGE]) { renderClinic(main, PAGE); }
   }
   renderFooter();
+  if (window.PRERENDER) { return; }
   renderMobileNav();
   renderQuickMenus();
   initHeader();
@@ -917,6 +982,7 @@
   initJump();
   initInquiry();
   initPopup();
+  initNaverMap();
   statPage();
   initAnim();
   if (location.hash) {

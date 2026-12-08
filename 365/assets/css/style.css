@@ -1,5 +1,5 @@
-@font-face { font-family: 'Maru Buri'; font-weight: 400; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2) format('woff2'); }
-@font-face { font-family: 'Maru Buri'; font-weight: 700; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2) format('woff2'); }
+@font-face { font-family: 'Maru Buri'; font-weight: 400; font-display: swap; src: url(../fonts/maruburi/MaruBuri-Regular.woff2) format('woff2'); }
+@font-face { font-family: 'Maru Buri'; font-weight: 700; font-display: swap; src: url(../fonts/maruburi/MaruBuri-Bold.woff2) format('woff2'); }
 :root {
   --ivory: #F8F4EC;
   --paper: #FFFFFF;
@@ -473,7 +473,7 @@ details.terms ul { margin: 8px 0 0; padding-left: 18px; }
   .pill-kakao img { height: 70px; margin: -6px -4px; }
 }
 .k-ico { border-radius: 50%; }
-@font-face { font-family: 'Maru Buri'; font-weight: 600; font-display: swap; src: url(https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2) format('woff2'); }
+@font-face { font-family: 'Maru Buri'; font-weight: 600; font-display: swap; src: url(../fonts/maruburi/MaruBuri-SemiBold.woff2) format('woff2'); }
 :root { --font-title: 'Maru Buri', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif; --font-en: 'Cardo', 'Maru Buri', serif; }
 h1, h2, h3 { font-weight: 400; }
 .zig-txt h3, .str-card h3, .method h3, .loc-col h3, .equip-item figcaption, .steps .st, .tile-name, .doctor-name { font-weight: 600; }
@@ -711,16 +711,24 @@ main::before, main .section::before, main .intro::before { content: none !import
 .loc-val .addr { margin-bottom: 6px; }
 .loc-tel { font-family: var(--font-title); font-size: 34px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: var(--brown); text-decoration: none; font-variant-numeric: tabular-nums; }
 .loc-map { position: relative; display: flex; flex-direction: column; gap: 12px; }
-.map-link { position: relative; display: block; overflow: hidden; aspect-ratio: 600 / 755; border: 1px solid var(--line); border-radius: 18px; background: #EDEAE4; }
-.map-link img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; transition: transform .8s ease; }
-.map-link:hover img { transform: scale(1.03); }
-.map-credit { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 700; letter-spacing: 0; color: #1E1E1E; }
+.naver-map { width: 100%; height: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #EDEAE4; }
+.naver-map[hidden], .map-fallback[hidden], .map-more[hidden] { display: none; }
+.map-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 280px; padding: 28px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--gray); color: var(--brown); text-align: center; text-decoration: none; }
+.map-fallback > svg { width: 30px; height: 30px; color: var(--accent); }
+.map-fallback .mf-t { font-family: var(--font-title); font-size: 21px; line-height: 1.4; }
+.map-fallback .mf-a { font-size: var(--fs-sub); color: var(--sub); }
+.map-fallback .mf-go { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 999px; background: var(--green); color: #fff; font-size: var(--fs-sub); font-weight: 700; }
+.map-fallback .mf-go svg { width: 16px; height: 16px; }
+.map-fallback:hover .mf-go { background: var(--green-dark); }
+.map-more { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sub); font-weight: 600; color: var(--accent); }
+.map-more svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .naver-map { height: 260px; } }
 .map-btn { align-self: flex-start; }
 .loc-map .proto-note { margin-top: 0; }
 @media (min-width: 768px) { .loc-row { grid-template-columns: 120px 1fr; gap: 20px; align-items: baseline; } }
 @media (min-width: 1024px) {
   .loc2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; }
-  .map-link { flex: 1 1 auto; min-height: 460px; aspect-ratio: auto; }
+  .naver-map, .map-fallback { flex: 1 1 auto; min-height: 460px; height: auto; }
   .loc-tel { font-size: 40px; }
 }
 .hero[data-hero] .hero-title { line-height: 1.32; }

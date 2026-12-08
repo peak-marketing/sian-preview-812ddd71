@@ -22,10 +22,54 @@
     });
     return t;
   }
-  function getOv() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  var SERVER = !!window.SERVER_MODE;
+  var OVC = SERVER ? clone(window.CONTENT_OVERRIDES || {}) : null;
+  var STC = null;
+  var ME = null;
+  function getOv() {
+    if (SERVER) { return clone(OVC || {}); }
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
   function setOv(ov) { try { localStorage.setItem(KEY, JSON.stringify(ov)); return true; } catch (e) { return false; } }
   function cur() { return merge(clone(D), getOv()); }
-  function readStats() { try { return JSON.parse(localStorage.getItem(STAT) || '{}') || {}; } catch (e) { return {}; } }
+  function readStats() {
+    if (SERVER) { return STC || {}; }
+    try { return JSON.parse(localStorage.getItem(STAT) || '{}') || {}; } catch (e) { return {}; }
+  }
+  var API_ERR = { wrong: '아이디 또는 비밀번호가 맞지 않습니다.', locked: '비밀번호를 여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도해 주세요.',
+    old: '현재 비밀번호가 맞지 않습니다.', weak: '새 비밀번호는 8자 이상, 지금과 다르게 정해 주세요.', 'change-password': '비밀번호를 먼저 바꿔 주세요.',
+    login: '다시 로그인해 주세요.', size: '사진 용량이 너무 큽니다.', type: '이미지 파일만 등록할 수 있습니다.', busy: '잠시 뒤 다시 시도해 주세요.' };
+  function api(method, url, body) {
+    var h = { 'X-365-Admin': '1' };
+    if (body !== undefined) { h['Content-Type'] = 'application/json'; }
+    return fetch(url, { method: method, credentials: 'same-origin', headers: h, body: body !== undefined ? JSON.stringify(body) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.status === 401 && url !== '/api/login') { ME = null; location.hash = '#login'; }
+          if (!r.ok || j.ok === false) { var e = new Error(API_ERR[j.error] || '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); e.code = j.error; throw e; }
+          return j;
+        });
+      });
+  }
+  function loadServerData() {
+    return Promise.all([
+      api('GET', '/api/overrides').then(function (j) { OVC = j.overrides || {}; }),
+      api('GET', '/api/stats?days=31').then(function (j) { STC = { days: j.days || {} }; })
+    ]);
+  }
+  function uploadDataUrls(o) {
+    var jobs = [];
+    (function walk(x) {
+      Object.keys(x).forEach(function (k) {
+        var v = x[k];
+        if (typeof v === 'string' && /^data:image\//.test(v)) { jobs.push([x, k, v]); } else if (v && typeof v === 'object') { walk(v); }
+      });
+    })(o);
+    return Promise.all(jobs.map(function (j) { return api('POST', '/api/upload', { dataUrl: j[2] }).then(function (r) { j[0][j[1]] = r.url; }); })).then(function () { return o; });
+  }
+  function saveServer(ov) {
+    return uploadDataUrls(ov).then(function (o) { return api('PUT', '/api/overrides', { overrides: o }).then(function () { OVC = clone(o); }); });
+  }
   function pic(p) { return !p ? '' : (/^(data:|https?:|\/)/.test(p) ? p : '../' + p); }
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(dt) { dt = dt || new Date(); return dt.getFullYear() + '-' + two(dt.getMonth() + 1) + '-' + two(dt.getDate()); }
@@ -63,6 +107,12 @@
   function saveOv(mut, msg) {
     var ov = getOv();
     mut(ov);
+    if (SERVER) {
+      OVC = clone(ov);
+      dirty = false;
+      saveServer(ov).then(function () { toast(msg || '저장되었습니다.'); }, function (err) { dirty = true; toast(err.message); });
+      return true;
+    }
     if (!setOv(ov)) { toast('저장 공간이 부족합니다. 시안에서는 큰 이미지를 여러 장 저장할 수 없습니다.'); return false; }
     dirty = false;
     toast(msg || '저장되었습니다.');
@@ -249,7 +299,8 @@
   var dashDays = 30;
   var VIEWS = {};
   VIEWS.dash = function (box, args) {
-    var src = args && args[0] === 'pc' ? 'pc' : 'ex';
+    var src = SERVER || (args && args[0] === 'pc') ? 'pc' : 'ex';
+    if (SERVER) { api('GET', '/api/stats?days=31').then(function (j) { STC = { days: j.days || {} }; render(); }, function () {   }); }
     function range() {
       var to = new Date(), from = new Date();
       from.setDate(from.getDate() - (dashDays - 1));
@@ -269,7 +320,7 @@
         '<section class="a-panel"><div class="a-panel-head"><h2>버튼별 클릭 수</h2><span class="a-muted">전체 ' + fmt(total) + '회</span></div>' +
         (total ? clickTable(rows) : '<p class="a-empty">클릭 기록이 없습니다.</p>') + '</section>' +
         '<ul class="a-notes"><li>네이버 예약·전화는 홈페이지에서 버튼을 누른 횟수입니다. 실제 예약 건수는 네이버 스마트플레이스 통계에서 확인할 수 있습니다.</li>' +
-        '<li>' + (src === 'pc' ? '이 기기에서 홈페이지를 보고 누른 기록입니다. (시연용)' : '예시 수치입니다. 실제 통계는 홈페이지를 연 뒤부터 쌓입니다.') + '</li></ul>';
+        '<li>' + (SERVER ? '방문자 수는 같은 기기를 하루 한 번만 셉니다. 쿠키나 개인을 알아볼 수 있는 정보는 쓰지 않습니다.' : src === 'pc' ? '이 기기에서 홈페이지를 보고 누른 기록입니다. (시연용)' : '예시 수치입니다. 실제 통계는 홈페이지를 연 뒤부터 쌓입니다.') + '</li></ul>';
     }
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-days]');
@@ -627,14 +678,14 @@
   function shell() {
     if ($('.a-app')) { return; }
     root.innerHTML = '<div class="a-app"><aside class="a-side">' +
-      '<div class="a-brand"><a href="#dash"><img src="../images/logo-horizontal-light.svg" alt="365바로그한의원"></a><span>관리자 미리보기</span></div>' +
+      '<div class="a-brand"><a href="#dash"><img src="../images/logo-horizontal-light.svg" alt="365바로그한의원"></a><span>' + (SERVER ? '관리자' : '관리자 미리보기') + '</span></div>' +
       '<nav class="a-nav" aria-label="관리자 메뉴">' + NAV.map(function (g) {
         return (g[0] ? '<p class="a-nav-group">' + g[0] + '</p>' : '') +
           g[1].map(function (n) { return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + n[1] + '</a>'; }).join('');
       }).join('') + '</nav></aside>' +
       '<main class="a-main"><header class="a-top"><h1 id="a-title"></h1><div class="a-top-r">' +
       '<a class="a-btn a-btn--sm" id="a-view" href="../home.html" target="_blank" rel="noopener">홈페이지 보기</a>' +
-      '<a class="a-link" href="#login">로그아웃</a></div></header>' +
+      (SERVER ? '<a class="a-link" href="#password">비밀번호 변경</a><a class="a-link" href="#logout">로그아웃</a>' : '<a class="a-link" href="#login">로그아웃</a>') + '</div></header>' +
       '<div class="a-body" id="a-body"></div></main></div>';
   }
   function renderLogin() {
@@ -644,8 +695,19 @@
       '<div class="a-field"><label for="lg-id">아이디</label><input id="lg-id" type="text" autocomplete="off"></div>' +
       '<div class="a-field"><label for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="off"></div>' +
       '<button class="a-btn a-btn--primary a-btn--lg" type="submit">로그인</button></form>' +
-      '<p class="a-login-note">미리보기용 화면으로, 실제 관리자 화면은 제작하면서 달라질 수 있습니다.<br>아이디와 비밀번호 없이 로그인을 누르면 들어가며, 바꾼 내용은 보고 계신 기기에만 저장됩니다.</p></div>';
-    $('.a-login-card').addEventListener('submit', function (e) { e.preventDefault(); location.hash = '#dash'; });
+      (SERVER ? '<p class="a-login-err" role="alert" hidden></p></div>' :
+      '<p class="a-login-note">미리보기용 화면으로, 실제 관리자 화면은 제작하면서 달라질 수 있습니다.<br>아이디와 비밀번호 없이 로그인을 누르면 들어가며, 바꾼 내용은 보고 계신 기기에만 저장됩니다.</p></div>');
+    $('.a-login-card').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!SERVER) { location.hash = '#dash'; return; }
+      var err = $('.a-login-err'), btn = $('.a-login-card button[type="submit"]');
+      err.hidden = true; btn.disabled = true;
+      api('POST', '/api/login', { id: val('#lg-id'), pw: $('#lg-pw').value }).then(function (j) {
+        ME = { name: j.name, role: j.role, mustChange: j.mustChange };
+        if (j.mustChange) { location.hash = '#password'; return; }
+        return loadServerData().then(function () { location.hash = '#dash'; });
+      }, function (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; $('#lg-pw').value = ''; $('#lg-pw').focus(); });
+    });
     document.title = '관리자 로그인 | 365바로그한의원';
   }
   var lastHash = location.hash || '#login';
@@ -658,6 +720,13 @@
     lastHash = h;
     var parts = h.slice(1).split('/');
     var r = parts[0], args = parts.slice(1);
+    if (SERVER) {
+      if (r === 'logout') { api('POST', '/api/logout').then(null, function () {   }).then(function () { ME = null; OVC = {}; STC = null; location.replace('#login'); renderLogin(); }); return; }
+      if (r !== 'login' && !ME) { location.replace('#login'); renderLogin(); return; }
+      if (ME && ME.mustChange && r !== 'password' && r !== 'login') { location.replace('#password'); renderPassword(); return; }
+      if (r === 'password') { renderPassword(); return; }
+      if (r === 'reset') { r = 'dash'; }
+    }
     if (r === 'login') { renderLogin(); return; }
     if (r === 'reset') {
       if (window.confirm('관리자 시안에서 바꾼 내용을 모두 지우고 처음 상태로 되돌리시겠습니까?')) {
@@ -683,6 +752,33 @@
     VIEWS[r](box, args);
     window.scrollTo(0, 0);
   }
+  function renderPassword() {
+    var first = ME && ME.mustChange;
+    root.innerHTML = '<div class="a-login"><form class="a-login-card" novalidate>' +
+      '<img class="a-login-logo" src="../images/logo-horizontal.svg" alt="365바로그한의원">' +
+      '<h1>' + (first ? '처음 로그인 — 비밀번호 바꾸기' : '비밀번호 변경') + '</h1>' +
+      '<div class="a-field"><label for="pw-old">' + (first ? '받으신 임시 비밀번호' : '현재 비밀번호') + '</label><input id="pw-old" type="password" autocomplete="current-password"></div>' +
+      '<div class="a-field"><label for="pw-new">새 비밀번호 (8자 이상)</label><input id="pw-new" type="password" autocomplete="new-password"></div>' +
+      '<div class="a-field"><label for="pw-new2">새 비밀번호 확인</label><input id="pw-new2" type="password" autocomplete="new-password"></div>' +
+      '<button class="a-btn a-btn--primary a-btn--lg" type="submit">바꾸기</button>' +
+      (first ? '' : '<a class="a-link" href="#dash">취소</a>') + '</form><p class="a-login-err" role="alert" hidden></p></div>';
+    document.title = '비밀번호 변경 | 365바로그한의원 관리자';
+    $('.a-login-card').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('.a-login-err');
+      err.hidden = true;
+      if ($('#pw-new').value !== $('#pw-new2').value) { err.textContent = '새 비밀번호가 서로 다릅니다.'; err.hidden = false; return; }
+      api('POST', '/api/password', { oldPw: $('#pw-old').value, newPw: $('#pw-new').value }).then(function () {
+        ME.mustChange = false;
+        return loadServerData().then(function () { toast('비밀번호를 바꿨습니다.'); location.hash = '#dash'; });
+      }, function (x) { err.textContent = x.message; err.hidden = false; });
+    });
+  }
   window.addEventListener('hashchange', route);
-  route();
+  if (SERVER) {
+    api('GET', '/api/me').then(function (j) {
+      ME = j.ok ? { name: j.name, role: j.role, mustChange: j.mustChange } : null;
+      return ME && !ME.mustChange ? loadServerData() : null;
+    }).then(null, function () { ME = null; }).then(route);
+  } else { route(); }
 })();

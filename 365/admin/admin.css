@@ -193,3 +193,6 @@ body.adm { padding-bottom: 0 !important; background: var(--ivory); font-size: 15
   .a-kpi .val { font-size: 26px; }
   .a-cards { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+.a-login-err { max-width: 400px; margin: 14px auto 0; padding: 10px 14px; border: 1px solid #C9A4A0; border-radius: 4px; background: #FBF1F0; color: #8A2B23; font-size: 14px; text-align: center; }
+.a-top-r .a-link + .a-link { margin-left: 14px; }
+.a-login-card .a-link { display: block; margin-top: 12px; text-align: center; }
