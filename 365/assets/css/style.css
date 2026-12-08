@@ -711,8 +711,9 @@ main::before, main .section::before, main .intro::before { content: none !import
 .loc-val .addr { margin-bottom: 6px; }
 .loc-tel { font-family: var(--font-title); font-size: 34px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: var(--brown); text-decoration: none; font-variant-numeric: tabular-nums; }
 .loc-map { position: relative; display: flex; flex-direction: column; gap: 12px; }
-.naver-map { width: 100%; height: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #EDEAE4; }
-.naver-map[hidden], .map-fallback[hidden], .map-more[hidden] { display: none; }
+.map-img { position: relative; display: block; width: 100%; height: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #EDEAE4; }
+.map-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.map-img[hidden], .map-fallback[hidden] { display: none; }
 .map-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 280px; padding: 28px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--gray); color: var(--brown); text-align: center; text-decoration: none; }
 .map-fallback > svg { width: 30px; height: 30px; color: var(--accent); }
 .map-fallback .mf-t { font-family: var(--font-title); font-size: 21px; line-height: 1.4; }
@@ -720,15 +721,13 @@ main::before, main .section::before, main .intro::before { content: none !import
 .map-fallback .mf-go { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 999px; background: var(--green); color: #fff; font-size: var(--fs-sub); font-weight: 700; }
 .map-fallback .mf-go svg { width: 16px; height: 16px; }
 .map-fallback:hover .mf-go { background: var(--green-dark); }
-.map-more { align-self: flex-end; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sub); font-weight: 600; color: var(--accent); }
-.map-more svg { width: 16px; height: 16px; }
-@media (max-width: 640px) { .naver-map { height: 260px; } }
+@media (max-width: 640px) { .map-img { height: 260px; } }
 .map-btn { align-self: flex-start; }
 .loc-map .proto-note { margin-top: 0; }
 @media (min-width: 768px) { .loc-row { grid-template-columns: 120px 1fr; gap: 20px; align-items: baseline; } }
 @media (min-width: 1024px) {
   .loc2 { grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; }
-  .naver-map, .map-fallback { flex: 1 1 auto; min-height: 460px; height: auto; }
+  .map-img, .map-fallback { flex: 1 1 auto; min-height: 460px; height: auto; }
   .loc-tel { font-size: 40px; }
 }
 .hero[data-hero] .hero-title { line-height: 1.32; }
