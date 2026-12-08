@@ -712,7 +712,7 @@ main::before, main .section::before, main .intro::before { content: none !import
 .loc-tel { font-family: var(--font-title); font-size: 34px; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: var(--brown); text-decoration: none; font-variant-numeric: tabular-nums; }
 .loc-map { position: relative; display: flex; flex-direction: column; gap: 12px; }
 .map-img { position: relative; display: block; width: 100%; height: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #EDEAE4; }
-.map-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.map-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; }
 .map-img[hidden], .map-fallback[hidden] { display: none; }
 .map-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 280px; padding: 28px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--gray); color: var(--brown); text-align: center; text-decoration: none; }
 .map-fallback > svg { width: 30px; height: 30px; color: var(--accent); }

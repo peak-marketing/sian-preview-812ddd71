@@ -130,10 +130,11 @@
       '<div class="loc-row loc-row--tel"' + anim(3) + '><h3>전화문의</h3><div class="loc-val"><a class="loc-tel" ' + telAttrs(pre) + '>' + esc(S.phone) + '</a></div></div>' +
       '</div>' +
       '<div class="loc-map"' + anim(1) + '>' +
-      '<a class="map-img" data-map-img href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map" aria-label="' + esc(S.name) + ' 위치를 네이버 지도에서 보기 (새 창)" hidden><img alt="' + esc(S.name) + ' 위치 지도 (네이버 지도)" decoding="async"></a>' +
-      '<a class="map-fallback" data-map-fallback href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map">' +
-      icon('pin') + '<span class="mf-t">네이버 지도에서 위치 보기</span><span class="mf-a">' + esc(S.address) + '</span>' +
-      '<span class="mf-go">지도 열기' + icon('right') + '</span></a>' +
+      (S.mapImg
+        ? '<a class="map-img" data-map-img href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map" aria-label="' + esc(S.name) + ' 위치를 네이버 지도에서 보기 (새 창)"><img src="images/' + esc(S.mapImg) + '" alt="' + esc(S.name) + ' 위치 지도 (네이버 지도)" loading="lazy" decoding="async"></a>'
+        : '<a class="map-fallback" data-map-fallback href="' + esc(S.mapUrl) + '" target="_blank" rel="noopener" data-track="map" data-loc="' + pre + '-map">' +
+          icon('pin') + '<span class="mf-t">네이버 지도에서 위치 보기</span><span class="mf-a">' + esc(S.address) + '</span>' +
+          '<span class="mf-go">지도 열기' + icon('right') + '</span></a>') +
       note(S.mapNote) + '</div>' +
       '</div></section>';
   }
@@ -489,27 +490,27 @@
     var host = location.hostname;
     if (!host || host === 'localhost' || host === '[::1]' || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)) { return; }
     var img = link.querySelector('img');
-    var fallback = document.querySelector('[data-map-fallback]');
+    var capture = img.getAttribute('src');
     var done = false, timer = null;
-    function fail() { done = true; clearTimeout(timer); }
-    function show() {
+    function back() {
       if (done) { return; }
       done = true; clearTimeout(timer);
-      if (!img.naturalWidth) { return; }
-      link.hidden = false;
-      if (fallback) { fallback.hidden = true; }
+      img.onload = img.onerror = null;
+      img.src = capture;
+    }
+    function show() {
+      if (done) { return; }
+      if (!img.naturalWidth) { back(); return; }
+      done = true; clearTimeout(timer);
     }
     function size() {
-      var w = link.parentNode.clientWidth || 600;
-      var h = window.matchMedia('(min-width: 1024px)').matches ? Math.max(460, fallback ? fallback.offsetHeight : 0) : (window.matchMedia('(max-width: 640px)').matches ? 260 : 340);
-      return [Math.max(200, Math.min(1024, Math.round(w))), Math.max(200, Math.min(1024, Math.round(h)))];
+      return [Math.max(200, Math.min(1024, Math.round(link.clientWidth || 600))), Math.max(200, Math.min(1024, Math.round(link.clientHeight || 340)))];
     }
     function load() {
       var wh = size();
       img.onload = show;
-      img.onerror = fail;
-      timer = setTimeout(fail, 10000);
-      img.width = wh[0]; img.height = wh[1];
+      img.onerror = back;
+      timer = setTimeout(back, 10000);
       img.src = 'https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=' + wh[0] + '&h=' + wh[1] + '&scale=2&level=' + (S.mapLevel || 16) +
         '&center=' + (S.mapCenterLng || S.mapLng) + ',' + (S.mapCenterLat || S.mapLat) +
         '&markers=type:d|size:mid|color:0x44523A|pos:' + S.mapLng + '%20' + S.mapLat +
@@ -519,7 +520,7 @@
     var io = new IntersectionObserver(function (entries) {
       if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); load(); }
     }, { rootMargin: '400px 0px' });
-    io.observe(link.parentNode);
+    io.observe(link);
   }
   function initAnim() {
     if (!ROOT.classList.contains('js-anim')) { return; }
