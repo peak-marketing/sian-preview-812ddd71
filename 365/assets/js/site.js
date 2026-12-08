@@ -510,8 +510,8 @@
       img.onerror = fail;
       timer = setTimeout(fail, 10000);
       img.width = wh[0]; img.height = wh[1];
-      img.src = 'https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=' + wh[0] + '&h=' + wh[1] + '&scale=2&level=16' +
-        '&center=' + S.mapLng + ',' + S.mapLat +
+      img.src = 'https://maps.apigw.ntruss.com/map-static/v2/raster-cors?w=' + wh[0] + '&h=' + wh[1] + '&scale=2&level=' + (S.mapLevel || 16) +
+        '&center=' + (S.mapCenterLng || S.mapLng) + ',' + (S.mapCenterLat || S.mapLat) +
         '&markers=type:d|size:mid|color:0x44523A|pos:' + S.mapLng + '%20' + S.mapLat +
         '&X-NCP-APIGW-API-KEY-ID=' + encodeURIComponent(S.mapKeyId);
     }
