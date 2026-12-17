@@ -1,276 +1,174 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPACE331 메인 시안</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
-body { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: #17181a; background: #fff; letter-spacing: -0.01em; word-break: keep-all; }
-a { color: inherit; text-decoration: none; cursor: pointer; }
-button { font-family: inherit; }
-img { display: block; }
-.wrap { width: 1240px; margin: 0 auto; }
-.hd { height: 84px; display: flex; align-items: center; justify-content: space-between; }
-.hd .logo img { height: 42px; filter: drop-shadow(0 1px 8px rgba(0,0,0,.35)); }
-.hd nav { display: flex; gap: 40px; font-size: 15px; font-weight: 500; }
-.hd .tel { font-size: 14px; font-weight: 600; margin-left: 48px; }
-.hd .right { display: flex; align-items: center; }
-.btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 28px; font-size: 16px; font-weight: 600; }
-.btn.dark { background: #17181a; color: #fff; }
-.btn.line { border: 1px solid #17181a; }
-.btn.white { background: #fff; color: #17181a; }
-.btn.wline { border: 1px solid rgba(255,255,255,.85); color: #fff; }
-.btn.ghost { height: 50px; padding: 0 24px; font-size: 15px; font-weight: 500; color: #fff; border: 1px solid rgba(255,255,255,.72); background: rgba(255,255,255,.04); transition: background .3s, color .3s; }
-.btn.ghost:hover { background: #fff; color: #17181a; }
-.cap b { display: block; font-size: 16px; font-weight: 600; margin-top: 12px; }
-.cap span { display: block; font-size: 13px; color: #7a7d84; margin-top: 4px; }
-.mo-only { display: none; }
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPACE331 메인 시안 (2차 수정)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css"><style>
+/* ===== 첫 화면 (사진 3장 넘김) ===== */
+.hero { position: relative; height: clamp(520px, calc(100vh - 84px - var(--bar)), 760px); overflow: hidden; background: #111; color: #fff; }
+.slide { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transform: scale(1.05); transition: opacity 1.2s ease, transform 7s ease-out; }
+.slide.on { opacity: 1; transform: scale(1); }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 52% 40% at 50% 50%, rgba(0,0,0,.36), rgba(0,0,0,0) 72%), linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.12)); }
+.hero .txt { position: absolute; z-index: 2; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.3), 0 2px 26px rgba(0,0,0,.4); }
+.hero .eng { font-size: 15px; font-weight: 600; letter-spacing: .26em; }
+.hero h1 { font-size: 64px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; margin-top: 20px; }
+.hero .arr { position: absolute; z-index: 3; top: 50%; width: 56px; height: 56px; margin-top: -28px; display: flex; align-items: center; justify-content: center; color: #fff; opacity: .85; transition: opacity .2s; }
+.hero .arr:hover { opacity: 1; }
+.hero .arr.prev { left: 28px; } .hero .arr.next { right: 28px; }
+.hero .arr svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 6px rgba(0,0,0,.4)); }
+.hero .dots { position: absolute; z-index: 3; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 10px; }
+.hero .dots button { width: 34px; height: 3px; padding: 0; background: rgba(255,255,255,.45); transition: background .3s; }
+.hero .dots button.on { background: #fff; }
 
-body.s4 { background: #0d0e10; color: #fff; }
-.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; color: #fff; transition: background .4s; }
-.topbar.solid { background: rgba(13,14,16,.78); backdrop-filter: blur(10px); }
+/* ===== 시공사례 (다크 차콜) ===== */
+.works { background: var(--char); color: #fff; }
+.works .eyebrow { color: #E86A72; }
+.works .sec-head p { color: rgba(255,255,255,.64); }
 
-/* 첫 화면 */
-.h4 { position: relative; height: 100vh; min-height: 760px; background: #000 url(img/hero_greencos.jpg) center/cover; display: flex; align-items: flex-end; }
-.h4::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,9,10,.4) 0%, rgba(8,9,10,0) 20%), linear-gradient(0deg, rgba(8,9,10,.74) 0%, rgba(8,9,10,.32) 45%, rgba(8,9,10,.14) 100%); }
-.h4 .in { position: relative; padding-bottom: 120px; }
-.h4 .eng { font-size: 13px; letter-spacing: .32em; opacity: .85; }
-.h4 h1 { font-size: 92px; line-height: 1.14; font-weight: 800; letter-spacing: -0.0275em; margin-top: 22px; text-shadow: 0 2px 28px rgba(0,0,0,.3); }
-.h4 p { font-size: 20px; opacity: .92; margin-top: 26px; text-shadow: 0 1px 16px rgba(0,0,0,.35); }
-.h4 .hbtns { display: flex; gap: 12px; margin-top: 38px; }
-.cue { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); font-size: 11px; letter-spacing: .3em; opacity: .7; text-align: center; }
-.cue i { display: block; width: 1px; height: 34px; background: #fff; margin: 10px auto 0; animation: cue 1.8s ease-in-out infinite; transform-origin: top; }
-@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+/* ===== 강점 (흰색) ===== */
+.why .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.why .item { background: var(--gray); padding: 40px 30px 38px; }
+.why .no { font-size: 14px; font-weight: 700; color: var(--red); letter-spacing: .14em; }
+.why h3 { font-size: 21px; line-height: 1.45; font-weight: 700; margin-top: 20px; letter-spacing: -0.02em; }
+.why p { font-size: 15px; line-height: 1.75; color: var(--sub); margin-top: 14px; }
+.why .tag { display: inline-block; margin-top: 18px; font-size: 12px; padding: 6px 10px; background: #fff; color: var(--sub); }
 
-/* 스크롤 스토리 */
-.story { position: relative; height: 390vh; }
-.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.bg { position: absolute; inset: 0; background: #111 center/cover; opacity: 0; transform: scale(1.06); transition: opacity .75s ease, transform 5s ease-out; }
-.bg.on { opacity: 1; transform: scale(1); }
-.stage::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(8,9,10,.62) 0%, rgba(8,9,10,0) 28%), linear-gradient(90deg, rgba(8,9,10,.78) 0%, rgba(8,9,10,.42) 42%, rgba(8,9,10,.06) 100%); }
-.ch { position: absolute; z-index: 2; left: calc(50% - 620px); top: 50%; width: 600px; opacity: 0; transform: translateY(-44%); transition: opacity .5s ease, transform .5s ease; text-shadow: 0 1px 2px rgba(0,0,0,.35), 0 2px 22px rgba(0,0,0,.45); }
-.ch.on { opacity: 1; transform: translateY(-54%); }
-.ch .no { font-size: 13px; letter-spacing: .22em; color: #ff6a5f; font-weight: 700; }
-.ch h2 { font-size: 54px; line-height: 1.26; font-weight: 700; letter-spacing: -0.0275em; margin-top: 18px; }
-.ch p { font-size: 18px; line-height: 1.75; opacity: .92; margin-top: 22px; width: 500px; }
-.ch .big { margin-top: 40px; display: flex; align-items: baseline; gap: 14px; }
-.ch .big b { font-size: 68px; font-weight: 800; letter-spacing: -0.02em; }
-.ch .big b em { font-style: normal; font-size: 34px; margin-left: 4px; }
-.ch .big > span { font-size: 16px; opacity: .85; font-weight: 500; }
-.track { position: absolute; z-index: 3; left: calc(50% - 620px); right: calc(50% - 620px); bottom: 40px; height: 64px; }
-.track .line, .track .fill { position: absolute; left: 0; top: 12px; height: 2px; }
-.track .line { right: 0; background: rgba(255,255,255,.32); }
-.track .fill { width: 0; background: #e2564c; transition: width .2s linear; }
-.track .pt { position: absolute; top: 0; transform: translateX(-50%); background: none; border: 0; padding: 0 12px 6px; cursor: pointer; color: rgba(255,255,255,.72); font-size: 15px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; transition: color .3s; }
-.track .pt i { display: block; width: 14px; height: 14px; border-radius: 50%; margin: 6px auto 12px; background: #0d0e10; border: 2px solid rgba(255,255,255,.8); transition: all .3s; }
-.track .pt em { font-style: normal; margin-right: 6px; }
-.track .pt:hover { color: #fff; }
-.track .pt.on { color: #fff; }
-.track .pt.on i { background: #e2564c; border-color: #e2564c; }
-.track .pt.cur i { box-shadow: 0 0 0 6px rgba(226,86,76,.3); }
+/* ===== 3분 공간 진단 (포인트 레드) ===== */
+.diag { background: var(--red); color: #fff; text-align: center; }
+.diag .eyebrow { color: rgba(255,255,255,.78); }
+.diag h2 { font-size: 46px; line-height: 1.3; font-weight: 700; letter-spacing: -0.03em; margin-top: 16px; }
+.diag .lead { font-size: 18px; line-height: 1.7; opacity: .9; margin-top: 18px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 920px; margin: 52px auto 0; list-style: none; }
+.steps li { background: rgba(0,0,0,.16); padding: 28px 22px; text-align: left; }
+.steps b { display: block; font-size: 13px; letter-spacing: .14em; opacity: .75; }
+.steps span { display: block; font-size: 18px; font-weight: 600; line-height: 1.5; margin-top: 10px; }
+.diag .btns { display: flex; gap: 12px; justify-content: center; margin-top: 48px; }
+.diag .pill.white { color: var(--red); font-weight: 700; }
 
-/* 시공사례 */
-.cases4 { background: #f4f3f0; color: #17181a; padding: 130px 0 120px; }
-.cases4 .head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 44px; }
-.cases4 small, .faq4 small { font-size: 12px; letter-spacing: .26em; color: #a8312a; font-weight: 600; }
-.cases4 h2 { font-size: 46px; line-height: 1.3; font-weight: 700; letter-spacing: -0.0275em; margin-top: 14px; }
-.cases4 .head .lead { font-size: 17px; line-height: 1.7; color: #50535a; margin-top: 16px; max-width: 640px; }
-.cases4 .head > a { font-size: 15px; color: #50535a; white-space: nowrap; }
-.g4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
-.reveal.in { opacity: 1; transform: none; }
-.g4 .card:nth-child(2), .vgrid .vcard:nth-child(2) { transition-delay: .12s; } .g4 .card:nth-child(3), .vgrid .vcard:nth-child(3) { transition-delay: .24s; }
-.g4 .ph { aspect-ratio: 4 / 3; background: #ddd center/cover; }
-.edu { display: grid; grid-template-columns: 1fr 1.7fr; gap: 56px; align-items: center; margin-top: 96px; padding-top: 64px; border-top: 1px solid #d9d6cf; }
-.edu h3, .vids h3 { font-size: 34px; line-height: 1.35; font-weight: 700; letter-spacing: -0.0275em; margin-top: 14px; }
-.edu p { font-size: 16px; line-height: 1.75; color: #50535a; margin-top: 16px; }
-.edu .btn { margin-top: 30px; }
-.edu .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.edu .pair .ph { height: 300px; background: #ddd center/cover; }
-.edu .pair .card:nth-child(2) { transition-delay: .12s; }
+/* ===== 시공 영상 (라이트 그레이) ===== */
+.vid { background: var(--gray); }
+.vbox { position: relative; display: block; max-width: 980px; margin: 0 auto; aspect-ratio: 16 / 9; background: #111 center/cover; cursor: pointer; overflow: hidden; }
+.vbox::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.12); transition: background .3s; }
+.vbox:hover::after { background: rgba(0,0,0,.02); }
+.vbox .play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--red); box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+.vbox .play::before { content: ""; position: absolute; left: 31px; top: 25px; border-left: 20px solid #fff; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+.vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
+.vbox .vlabel { position: absolute; z-index: 1; left: 24px; bottom: 22px; font-style: normal; font-size: 14px; font-weight: 600; color: #fff; background: rgba(0,0,0,.55); padding: 8px 14px; border-radius: 999px; }
+.vcap { max-width: 980px; margin: 18px auto 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; color: var(--sub); }
+.vcap b { color: var(--ink); font-weight: 700; margin-right: 8px; }
+.vcap a { font-weight: 600; color: var(--ink); white-space: nowrap; }
 
-/* 시공 영상 */
-.vids { margin-top: 96px; padding-top: 64px; border-top: 1px solid #d9d6cf; }
-.vids .vhead { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; }
-.vids .vhead > a { font-size: 15px; color: #50535a; }
-.vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.vth { position: relative; display: block; aspect-ratio: 16 / 9; background: #111 center/cover; cursor: pointer; overflow: hidden; }
-.vth::after { content: ""; position: absolute; inset: 0; background: rgba(8,9,10,.18); transition: background .3s; }
-.vth:hover::after { background: rgba(8,9,10,.05); }
-.vth .play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 6px 24px rgba(0,0,0,.25); }
-.vth .play::before { content: ""; position: absolute; left: 26px; top: 21px; border-left: 17px solid #17181a; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
-.vth iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
-
-/* FAQ */
-.faq4 { background: #fff; color: #17181a; padding: 120px 0; }
-.faqw { display: grid; grid-template-columns: 1fr 2fr; gap: 56px; }
-.faq4 h2 { font-size: 46px; line-height: 1.3; font-weight: 700; letter-spacing: -0.0275em; margin-top: 14px; }
-.faq4 .note { font-size: 13px; color: #9a9da3; margin-top: 18px; line-height: 1.6; }
-.flist { border-top: 2px solid #17181a; }
-.flist details { border-bottom: 1px solid #e3e1dc; }
-.flist summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 4px; font-size: 19px; font-weight: 600; }
+/* ===== FAQ (흰색) ===== */
+.flist { max-width: 900px; margin: 0 auto; border-top: 2px solid var(--ink); }
+.flist details { border-bottom: 1px solid var(--line); }
+.flist summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 6px; font-size: 19px; font-weight: 600; }
 .flist summary::-webkit-details-marker { display: none; }
-.flist summary::after { content: ""; flex: none; width: 12px; height: 12px; border-right: 2px solid #17181a; border-bottom: 2px solid #17181a; transform: rotate(45deg) translate(-3px, -3px); transition: transform .3s; }
+.flist summary::after { content: ""; flex: none; width: 11px; height: 11px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg) translate(-3px, -3px); transition: transform .3s; }
 .flist details[open] summary::after { transform: rotate(225deg) translate(-3px, -3px); }
-.flist summary b { color: #a8312a; font-weight: 700; margin-right: 12px; }
-.flist .ans { padding: 0 4px 28px 34px; font-size: 16px; line-height: 1.8; color: #50535a; }
+.flist summary b { color: var(--red); font-weight: 800; margin-right: 12px; }
+.flist .ans { padding: 0 6px 28px 36px; font-size: 16px; line-height: 1.8; color: var(--sub); }
 .flist .ans ul, .flist .ans ol { margin: 10px 0 0 18px; }
 .flist .ans .sm { font-size: 13px; color: #8a8d93; margin-top: 12px; }
 .flist .ans .todo { color: #9a9da3; }
+.faq .note { text-align: center; font-size: 13px; color: #9a9da3; margin-top: 22px; }
 
-/* 시공 강점 */
-.why { padding: 130px 0 120px; }
-.why .head small { font-size: 12px; letter-spacing: .26em; color: #e2564c; font-weight: 600; }
-.why .head h2 { font-size: 46px; line-height: 1.3; font-weight: 700; letter-spacing: -0.0275em; margin-top: 14px; }
-.why .head p { font-size: 18px; line-height: 1.7; opacity: .72; margin-top: 18px; }
-.why .grid { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 60px; border-top: 1px solid rgba(255,255,255,.18); }
-.why .item { padding: 36px 32px 0 0; opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s ease; }
-.why .item.in { opacity: 1; transform: none; }
-.why .item:nth-child(2) { transition-delay: .1s; } .why .item:nth-child(3) { transition-delay: .2s; } .why .item:nth-child(4) { transition-delay: .3s; }
-.why .item .no { font-size: 13px; letter-spacing: .2em; color: #e2564c; font-weight: 600; }
-.why .item h3 { font-size: 22px; line-height: 1.4; font-weight: 700; margin-top: 18px; }
-.why .item p { font-size: 15px; line-height: 1.75; opacity: .7; margin-top: 14px; }
-.why .item .tag { display: inline-block; margin-top: 18px; font-size: 12px; letter-spacing: .04em; padding: 6px 10px; border: 1px solid rgba(255,255,255,.28); opacity: .85; }
+/* ===== 학원 안내 띠 (라이트 그레이) ===== */
+.edu-band { background: var(--gray); padding: 64px 0; }
+.edu-band .wrap { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+.edu-band small { font-size: 12px; font-weight: 700; letter-spacing: .2em; color: var(--sub); }
+.edu-band h3 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+.edu-band p { font-size: 16px; color: var(--sub); margin-top: 10px; line-height: 1.6; }
+.edu-band .btns { display: flex; gap: 10px; flex: none; }
 
-/* 3분 진단 */
-.cta4 { padding: 130px 0; text-align: center; border-top: 1px solid rgba(255,255,255,.08); }
-.cta4 small { font-size: 12px; letter-spacing: .26em; opacity: .6; }
-.cta4 h2 { font-size: 52px; line-height: 1.3; font-weight: 700; letter-spacing: -0.0275em; margin-top: 18px; }
-.cta4 p { font-size: 18px; opacity: .78; margin-top: 20px; }
-.cta4 .btns { display: flex; gap: 12px; justify-content: center; margin-top: 40px; }
-
-/* 푸터 */
-.ft { border-top: 1px solid rgba(255,255,255,.12); padding: 56px 0 64px; font-size: 13px; line-height: 1.9; color: rgba(255,255,255,.55); }
-.ft .top { display: flex; justify-content: space-between; align-items: center; }
-.ft .logo img { height: 34px; }
-.ft .rt { display: flex; align-items: center; gap: 32px; }
-.ft .links { display: flex; gap: 24px; color: rgba(255,255,255,.8); font-weight: 500; }
-.ft .sns { display: flex; gap: 10px; }
-.ft .sns a { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; color: rgba(255,255,255,.88); transition: border-color .3s, color .3s; }
-.ft .sns a:hover { border-color: #fff; color: #fff; }
-.ft .sns svg { width: 24px; height: 24px; display: block; }
-.ft .info { margin-top: 26px; }
-.ft .info span + span::before { content: ""; display: inline-block; width: 1px; height: 10px; background: rgba(255,255,255,.25); margin: 0 12px; }
-.ft .copy { margin-top: 18px; color: rgba(255,255,255,.35); }
-
-@media (max-width: 600px) {
-  .wrap { width: auto; margin: 0 20px; }
-  .hd { height: 60px; }
-  .hd .logo img { height: 32px; }
-  .hd nav, .hd .tel { display: none; }
-  .mo-only { display: block; }
-  .burger { width: 22px; height: 14px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; }
-  .burger::after { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 2px solid currentColor; }
-  .btn { height: 50px; padding: 0 20px; font-size: 15px; }
-  .h4 { min-height: 640px; }
-  .h4 .in { padding-bottom: 96px; }
-  .h4 .eng { font-size: 11px; }
-  .h4 h1 { font-size: 46px; }
-  .h4 p { font-size: 15px; line-height: 1.6; }
-  .h4 .hbtns { gap: 8px; margin-top: 28px; }
-  .btn.ghost { height: 46px; padding: 0 16px; font-size: 14px; }
-  .ch { left: 20px; right: 20px; width: auto; top: 42%; }
-  .ch h2 { font-size: 31px; }
-  .ch p { font-size: 15px; width: auto; }
-  .ch .big { margin-top: 26px; }
-  .ch .big b { font-size: 46px; }
-  .ch .big b em { font-size: 24px; }
-  .ch .big > span { font-size: 14px; }
-  .stage::after { background: linear-gradient(0deg, rgba(8,9,10,.88) 0%, rgba(8,9,10,.55) 55%, rgba(8,9,10,.28) 100%); }
-  .track { left: 20px; right: 20px; bottom: 26px; height: 70px; }
-  .track .pt { font-size: 12px; padding: 0 4px 6px; text-align: center; line-height: 1.35; }
-  .track .pt i { width: 12px; height: 12px; margin: 7px auto 10px; }
-  .track .pt em { display: block; margin: 0; }
-  .cases4 { padding: 72px 0; }
-  .cases4 .head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 26px; }
-  .cases4 h2 { font-size: 30px; }
-  .cases4 .head .lead { font-size: 15px; }
-  .g4 { grid-template-columns: 1fr; gap: 26px; }
-  .edu { grid-template-columns: 1fr; gap: 28px; margin-top: 64px; padding-top: 48px; }
-  .edu h3, .vids h3 { font-size: 26px; }
-  .edu p { font-size: 15px; }
-  .edu .pair { gap: 12px; }
-  .edu .pair .ph { height: 160px; }
-  .edu .pair .cap b { font-size: 14px; }
-  .edu .pair .cap span { font-size: 12px; }
-  .vids { margin-top: 64px; padding-top: 48px; }
-  .vids .vhead { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
-  .vgrid { grid-template-columns: 1fr; gap: 24px; }
-  .vth .play { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
-  .vth .play::before { left: 22px; top: 17px; border-left-width: 15px; border-top-width: 10px; border-bottom-width: 10px; }
-  .faq4 { padding: 72px 0; }
-  .faqw { grid-template-columns: 1fr; gap: 28px; }
-  .faq4 h2 { font-size: 30px; }
+@media (max-width: 760px) {
+  .hero { height: 560px; }
+  .hero .eng { font-size: 11px; letter-spacing: .2em; }
+  .hero h1 { font-size: 36px; margin-top: 14px; }
+  .hero .arr { display: none; }
+  .hero .dots { bottom: 24px; }
+  .why .grid4 { grid-template-columns: 1fr; gap: 12px; }
+  .why .item { padding: 28px 24px; }
+  .why h3 { font-size: 19px; margin-top: 12px; }
+  .why h3 br { display: none; }
+  .diag h2 { font-size: 30px; }
+  .diag .lead { font-size: 15px; }
+  .steps { grid-template-columns: 1fr; gap: 8px; margin-top: 32px; }
+  .steps li { padding: 18px 20px; display: flex; gap: 16px; align-items: baseline; }
+  .steps span { font-size: 16px; margin-top: 0; }
+  .diag .btns { flex-direction: column; margin-top: 32px; }
+  .vbox .play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .vbox .play::before { left: 24px; top: 19px; border-left-width: 16px; border-top-width: 11px; border-bottom-width: 11px; }
+  .vcap { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 14px; }
   .flist summary { font-size: 16px; padding: 22px 2px; }
   .flist .ans { padding: 0 2px 22px 28px; font-size: 15px; }
-  .why { padding: 80px 0 72px; }
-  .why .head h2 { font-size: 30px; }
-  .why .head p { font-size: 15px; }
-  .why .grid { grid-template-columns: 1fr; margin-top: 36px; }
-  .why .item { padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
-  .why .item h3 { font-size: 20px; margin-top: 12px; }
-  .cta4 { padding: 80px 0; }
-  .cta4 h2 { font-size: 30px; }
-  .cta4 p { font-size: 15px; line-height: 1.6; }
-  .cta4 .btns { flex-direction: column; }
-  .cta4 .btns .btn { justify-content: center; }
-  .ft { padding: 40px 0 48px; font-size: 12px; }
-  .ft .top { flex-direction: column; align-items: flex-start; gap: 22px; }
-  .ft .rt { flex-direction: column; align-items: flex-start; gap: 18px; }
-  .ft .info span { display: block; }
-  .ft .info span + span::before { display: none; }
+  .edu-band { padding: 48px 0; }
+  .edu-band .wrap { flex-direction: column; align-items: flex-start; gap: 24px; }
+  .edu-band h3 { font-size: 22px; }
+  .edu-band p { font-size: 15px; }
+  .edu-band .btns { flex-direction: column; width: 100%; }
 }
-</style></head><body class="s4">
+</style></head><body>
 
-<div class="topbar"><header class="wrap hd"><a class="logo"><img src="img/logo_white_bright.svg" alt="SPACE331"></a><div class="right"><nav><a>회사소개</a><a>시공사례</a><a>오피스 솔루션</a><a>3분 공간 진단</a><a>프로젝트 문의</a></nav><span class="tel">02-2283-1331</span><span class="mo-only burger"></span></div></header></div>
+<!--HEADER-->
+<header class="hd"><div class="wrap">
+  <a class="logo" href="index.html"><img src="img/logo_black.svg" alt="SPACE 331 DESIGN STUDIO"></a>
+  <nav><a>회사소개</a><a href="#works">시공사례</a><a>오피스 솔루션</a><a>프로젝트 문의</a></nav>
+  <div class="right"><a class="pill red" href="#diag">3분 공간 진단</a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
+</div>
+<div class="mnav"><a>회사소개</a><a href="#works">시공사례</a><a>오피스 솔루션</a><a>프로젝트 문의</a><a class="pill red" href="#diag">3분 공간 진단</a></div>
+</header>
+<!--/HEADER-->
 
 <!-- 첫 화면 -->
-<section class="h4"><div class="wrap in"><div class="eng">SPACE331 · OFFICE INTERIOR</div>
-  <h1>기업의 성장을<br>담는 공간</h1><p>문정업무단지를 중심으로 오피스와 교육 공간의 이전·설계·시공을 함께합니다.</p>
-  <div class="hbtns"><a class="btn ghost" href="#diag">3분 공간 진단 →</a><a class="btn ghost" href="#works">시공사례 보기</a></div></div>
-  <div class="cue">SCROLL<i></i></div></section>
-
-<!-- 스크롤 스토리 -->
-<section class="story"><div class="stage">
-  <div class="bg" style="background-image:url(img/story1_yeil.jpg)"></div>
-  <div class="bg" style="background-image:linear-gradient(90deg, rgba(22,23,26,.88) 0%, rgba(22,23,26,.72) 36%, rgba(22,23,26,.12) 62%, rgba(22,23,26,0) 100%), linear-gradient(0deg, rgba(22,23,26,.96) 0%, rgba(22,23,26,0) 24%), url(img/story2_plan.jpg)"></div>
-  <div class="bg" style="background-image:url(img/story3_semperm.jpg)"></div>
-  <div class="bg" style="background-image:linear-gradient(90deg, rgba(8,9,10,.42) 0%, rgba(8,9,10,.3) 38%, rgba(8,9,10,0) 62%), url(img/story4_shinabt_c.jpg)"></div>
-  <div class="ch"><div class="no">01 · 상담 · 진단</div><h2>몇 평이 필요한지부터<br>함께 계산합니다</h2><p>3분 공간 진단으로 필요한 면적과 예상 공사비를 먼저 확인하고, 후보 공간을 직접 실측합니다.</p><div class="big"><b><span data-to="3">3</span><em>분</em></b><span>공간 진단</span></div></div>
-  <div class="ch"><div class="no">02 · 설계</div><h2>일하는 방식이<br>그대로 도면이 됩니다</h2><p>업무석·회의실·동선을 실제 업무 흐름에 맞춰 배치하고, 강의실·상담실은 차음과 동선 분리까지 함께 설계합니다.</p><div class="big"><b>1:1</b><span>맞춤 도면·동선 설계</span></div></div>
-  <div class="ch"><div class="no">03 · 시공</div><h2>보이지 않는 곳부터<br>먼저 확인합니다</h2><p>소방·방염·공조와 교육청 시설 인허가 기준을 공사 전에 현장에서 검토하고, 실내건축공사업 정식 등록 업체로 직접 시공합니다.</p><div class="big"><b><span data-to="800">800</span><em>평</em></b><span>대형 사옥까지 직접 시공</span></div></div>
-  <div class="ch"><div class="no">04 · 입주 · 관리</div><h2>입주한 날부터가<br>시작입니다</h2><p>준공 후 관리까지 같은 팀이 맡습니다. 문정업무단지를 중심으로 빠르게 찾아갑니다.</p><div class="big"><b><span data-to="1000">1,000</span><em>+</em></b><span>누적 시공</span></div></div>
-  <div class="track"><div class="line"></div><div class="fill"></div>
-    <button class="pt" type="button" style="left:12.5%"><i></i><em>01</em>상담 · 진단</button>
-    <button class="pt" type="button" style="left:37.5%"><i></i><em>02</em>설계</button>
-    <button class="pt" type="button" style="left:62.5%"><i></i><em>03</em>시공</button>
-    <button class="pt" type="button" style="left:87.5%"><i></i><em>04</em>입주 · 관리</button></div>
-</div></section>
+<section class="hero">
+  <div class="slide on" style="background-image:url(img/hero_semperm.jpg)"></div>
+  <div class="slide" style="background-image:url(img/hero_sundo.jpg)"></div>
+  <div class="slide" style="background-image:url(img/hero_yeil.jpg)"></div>
+  <div class="txt"><div class="eng">SPACE331 · OFFICE INTERIOR</div><h1>기업의 성장을<br>담는 공간</h1></div>
+  <button class="arr prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="arr next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4l8 8-8 8"/></svg></button>
+  <div class="dots"><button class="on" type="button" aria-label="1번 사진"></button><button type="button" aria-label="2번 사진"></button><button type="button" aria-label="3번 사진"></button></div>
+</section>
 
 <!-- 시공사례 -->
-<section class="cases4" id="works"><div class="wrap">
-  <div class="head"><div><small>PORTFOLIO</small><h2>오피스 시공사례</h2><p class="lead">건물 관리규정·소방·공조 검토부터 무상공사기간(핏아웃) 일정 설계까지 기업 사옥 기준에 맞춰 직접 시공합니다.</p></div><a>전체 시공사례 보기 →</a></div>
-  <div class="g4">
-    <div class="card reveal"><div class="ph" style="background-image:url(img/case_greencos_room.jpg)"></div><div class="cap"><b>그린코스(주) 서울사무소</b><span>서울 강서구 마곡 · 약 800평</span></div></div>
-    <div class="card reveal"><div class="ph" style="background-image:url(img/case_moyo.jpg)"></div><div class="cap"><b>(주)모요</b><span>서울 서초구 강남대로 · 약 180평</span></div></div>
-    <div class="card reveal"><div class="ph" style="background-image:url(img/case_semperm_entry.jpg)"></div><div class="cap"><b>(주)셈페르엠</b><span>서울 용산구 한강대로 · 약 88평</span></div></div>
+<section class="sec works" id="works"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">PORTFOLIO</div><h2>법인 오피스 시공사례</h2><p>건물 관리규정·소방·공조 검토부터 무상공사기간(핏아웃) 일정 설계까지<br class="pc-only">기업 사옥 기준에 맞춰 직접 시공합니다.</p></div>
+  <div class="grid3">
+    <a class="card rv" href="case.html"><div class="ph"><img src="img/case_moyo.jpg" alt="(주)모요 오피스 라운지"></div><h3>(주)모요</h3><p>타운홀 라운지와 고차음 회의실을 갖춘 스타트업 오피스</p></a>
+    <a class="card rv"><div class="ph"><img src="img/case_semperm_entry.jpg" alt="(주)셈페르엠 입구와 유리 회의실"></div><h3>(주)셈페르엠</h3><p>딥우드 루바와 블랙 곡선 유리 회의실의 프리미엄 모던 오피스</p></a>
+    <a class="card rv"><div class="ph"><img src="img/case_greencos_room.jpg" alt="그린코스 서울사무소 대회의실"></div><h3>그린코스(주) 서울사무소</h3><p>브랜드 쇼룸과 곡선형 로비를 갖춘 2개 층 통합 사옥</p></a>
+    <a class="card rv"><div class="ph"><img src="img/case_sundo_gallery.jpg" alt="(주)선도소프트 갤러리형 복도"></div><h3>(주)선도소프트</h3><p>명화와 조각품을 전시하는 갤러리형 오피스</p></a>
+    <a class="card rv"><div class="ph"><img src="img/case_yeil_office.jpg" alt="예일세무법인 오픈 오피스"></div><h3>예일세무법인</h3><p>오픈 오피스·상담실·회의실을 명확히 나눈 전문직 사무공간</p></a>
+    <a class="card rv"><div class="ph"><img src="img/case_shinabt.jpg" alt="(주)신아비티 제2공장 카페테리아"></div><h3>(주)신아비티 제2공장</h3><p>창고를 카페테리아·오픈 오피스·연구소로 전면 전환 (건설사 컨소시엄 협업)</p></a>
   </div>
-  <div class="edu">
-    <div><small>EDUCATION WORKS</small><h3>교육 공간도<br>같은 기준으로 시공합니다</h3><p>교육청 시설 인허가, 소방·방염 기준, 강의실 차음까지 공사 전에 함께 확인합니다.</p><a class="btn dark">교육(학원) 사례 보기 →</a></div>
-    <div class="pair">
-      <div class="card reveal"><div class="ph" style="background-image:url(img/edu_yoon.jpg)"></div><div class="cap"><b>윤성해 국어학원</b><span>경기 광주시 태전동 · 약 46평</span></div></div>
-      <div class="card reveal"><div class="ph" style="background-image:url(img/edu_crest.jpg)"></div><div class="cap"><b>더크레스트 영어학원</b><span>경기 성남시 중원구 · 약 75평</span></div></div>
-    </div>
+  <div class="more"><a class="pill wline">오피스 시공사례 더 보기 →</a></div>
+</div></section>
+
+<!-- 강점 -->
+<section class="sec why"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">WHY SPACE331</div><h2>공사 전에 먼저 확인하는 것들</h2><p>설비와 인허가 기준부터 챙기고, 같은 팀이 준공까지 직접 맡습니다.</p></div>
+  <div class="grid4">
+    <div class="item rv"><div class="no">01</div><h3>실내건축공사업<br>정식 등록</h3><p>관리·설계·시공 직영 3개 부서가 상담부터 준공까지 직접 맡습니다.</p><span class="tag">등록번호 송파-22-나-14</span></div>
+    <div class="item rv"><div class="no">02</div><h3>소방·공조·인허가<br>선제 검토</h3><p>건물 관리규정과 소방완비, 시설 인허가 기준을 공사 전에 확인합니다.</p></div>
+    <div class="item rv"><div class="no">03</div><h3>차음·방음과<br>동선 설계</h3><p>회의실 차음벽체와 흡음 시공, 업무·회의·휴게 공간의 동선까지 설계합니다.</p></div>
+    <div class="item rv"><div class="no">04</div><h3>건설사 컨소시엄<br>협업 역량</h3><p>단독 실내건축 시공은 물론, 대형 신축·증축 프로젝트의 건설사 컨소시엄 협업 수행 역량을 보유하고 있습니다.</p></div>
   </div>
-  <div class="vids">
-    <div class="vhead"><div><small>VIDEO</small><h3>영상으로 보는 시공 현장</h3></div><a href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener">유튜브 채널 보기 →</a></div>
-    <div class="vgrid">
-      <div class="vcard reveal" data-yt="4XQ2-Ekyev0"><span class="vth" style="background-image:url(https://i.ytimg.com/vi/4XQ2-Ekyev0/maxresdefault.jpg)"><i class="play"></i></span><div class="cap"><b>(주)모요</b><span>서울 서초구 강남대로 · 약 180평</span></div></div>
-      <div class="vcard reveal" data-yt="k172liYWfJQ"><span class="vth" style="background-image:url(https://i.ytimg.com/vi/k172liYWfJQ/maxresdefault.jpg)"><i class="play"></i></span><div class="cap"><b>윤성해 국어학원</b><span>경기 광주시 태전동 · 약 46평</span></div></div>
-      <div class="vcard reveal" data-yt="COuFNESzDOI"><span class="vth" style="background-image:url(https://i.ytimg.com/vi/COuFNESzDOI/maxresdefault.jpg)"><i class="play"></i></span><div class="cap"><b>더크레스트 영어학원</b><span>경기 성남시 중원구 · 약 75평</span></div></div>
-    </div>
-  </div>
+</div></section>
+
+<!-- 3분 공간 진단 -->
+<section class="sec diag" id="diag"><div class="wrap">
+  <div class="eyebrow">3 MINUTE CHECK</div>
+  <h2>우리 회사에는<br>몇 평이 필요할까요?</h2>
+  <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 바로 알려 드립니다.</p>
+  <ol class="steps"><li><b>STEP 01</b><span>인원·회의실 수 입력</span></li><li><b>STEP 02</b><span>필요한 면적 계산</span></li><li><b>STEP 03</b><span>3단계 예상 공사비와<br class="pc-only">비슷한 시공사례 안내</span></li></ol>
+  <div class="btns"><a class="pill white">3분 공간 진단 시작하기 →</a><a class="pill wline" href="tel:02-2283-1331">프로젝트 상담 02-2283-1331</a></div>
+</div></section>
+
+<!-- 시공 영상 -->
+<section class="sec vid"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>영상으로 보는 오피스 시공 현장</h2></div>
+  <span class="vbox" data-yt="4XQ2-Ekyev0" style="background-image:url(img/vid_moyo.jpg)"><i class="play"></i><em class="vlabel">▶ 시공 영상 보기</em></span>
+  <div class="vcap"><span><b>(주)모요</b>서울 서초구 강남대로 · 약 180평</span><a href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener">유튜브 채널 보기 →</a></div>
 </div></section>
 
 <!-- 자주 묻는 질문 -->
-<section class="faq4"><div class="wrap faqw">
-  <div><small>FAQ</small><h2>자주 묻는 질문</h2><p class="note">※ 시안용 예시 문구입니다.<br>보내주시는 내용으로 바꿔 넣습니다.</p></div>
+<section class="sec faq"><div class="wrap">
+  <div class="sec-head"><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
   <div class="flist">
     <details open><summary><span><b>Q</b>견적은 어떻게 받을 수 있나요?</span></summary><div class="ans">3분 공간 진단으로 필요한 면적과 예상 공사비를 먼저 확인하실 수 있습니다. 상담을 신청하시면 현장 실측과 설계 협의를 거쳐 정확한 견적을 안내해 드립니다.</div></details>
     <details><summary><span><b>Q</b>공사 기간은 얼마나 걸리나요?</span></summary><div class="ans">평수별 예상 공기는 아래와 같습니다.
@@ -280,78 +178,89 @@ body.s4 { background: #0d0e10; color: #fff; }
       <ol><li>현장 실측·설계</li><li>철거·인허가 검토(석면·소방)</li><li>목공·전기·설비·공조</li><li>도장·필름·바닥·가구 마감</li><li>준공청소·시운전·입주</li></ol></div></details>
     <details><summary><span><b>Q</b>A/S는 어떻게 받을 수 있나요?</span></summary><div class="ans"><span class="todo">A/S 기간과 범위는 보내주시는 기준으로 넣을 자리입니다.</span></div></details>
   </div>
+  <p class="note">※ 시안용 예시 문구입니다. 보내주시는 내용으로 바꿔 넣습니다.</p>
 </div></section>
 
-<!-- 시공 강점 -->
-<section class="why"><div class="wrap">
-  <div class="head"><small>WHY SPACE331</small><h2>공사 전에 먼저<br>확인하는 것들</h2><p>오피스든 교육 공간이든, 설비와 인허가 기준부터 챙깁니다.</p></div>
-  <div class="grid">
-    <div class="item"><div class="no">01</div><h3>실내건축공사업<br>정식 등록</h3><p>관리·설계·시공 직영 3개 부서가 상담부터 준공까지 직접 맡습니다.</p><span class="tag">등록번호 송파-22-나-14</span></div>
-    <div class="item"><div class="no">02</div><h3>소방·공조·인허가<br>선제 검토</h3><p>건물 관리규정과 소방완비, 교육청 시설 인허가 기준을 공사 전에 확인합니다.</p></div>
-    <div class="item"><div class="no">03</div><h3>차음·방음과<br>동선 설계</h3><p>회의실·강의실 차음벽체와 흡음 시공, 상담실·대기 공간·강의실 동선 분리까지 설계합니다.</p></div>
-    <div class="item"><div class="no">04</div><h3>건설사 컨소시엄<br>협업 역량</h3><p>단독 실내건축 시공은 물론, 대형 신축·증축 프로젝트의 건설사 컨소시엄 협업 수행 역량을 보유하고 있습니다.</p></div>
-  </div>
+<!-- 학원 안내 (메인과 분리) -->
+<section class="edu-band"><div class="wrap">
+  <div><small>EDUCATION</small><h3>학원·교육 공간 시공을 찾으시나요?</h3><p>교육청 시설 인허가, 소방·방염 기준, 강의실 차음까지 확인한 학원 시공사례를 따로 모아 두었습니다.</p></div>
+  <div class="btns"><a class="pill dline">학원 시공사례 보기</a><a class="pill red">학원 상담 바로가기 →</a></div>
 </div></section>
 
-<!-- 3분 진단 -->
-<section class="cta4" id="diag"><div class="wrap"><small>3 MINUTE CHECK</small><h2>우리 회사에는<br>몇 평이 필요할까요?</h2>
-  <p>인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 바로 알려 드립니다.</p>
-  <div class="btns"><a class="btn white">3분 공간 진단 시작 →</a><a class="btn wline">프로젝트 상담 02-2283-1331</a></div></div></section>
-
-<!-- 푸터 -->
+<!--FOOTER-->
 <footer class="ft"><div class="wrap">
-  <div class="top"><a class="logo"><img src="img/logo_white_bright.svg" alt="SPACE331"></a>
-    <div class="rt"><div class="links"><a>개인정보처리방침</a><a>프로젝트 문의</a></div>
+  <div class="top">
+    <div><a class="logo" href="index.html"><img src="img/logo_white.svg" alt="SPACE 331 DESIGN STUDIO"></a>
+      <div class="call"><small>대표전화</small><a href="tel:02-2283-1331">02-2283-1331</a></div></div>
+    <div class="rt">
+      <a class="pill wline dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>2027 회사소개서(지명원) PDF 다운로드</a>
       <div class="sns">
         <a href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener" aria-label="유튜브" title="유튜브"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg></a>
         <a href="https://www.instagram.com/space331_official/" target="_blank" rel="noopener" aria-label="인스타그램" title="인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
-        <a href="https://blog.naver.com/space331d" target="_blank" rel="noopener" aria-label="네이버 블로그" title="네이버 블로그"><svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="14" rx="3.5" fill="currentColor"/><path d="M10 17.5l2 3.2 2-3.2z" fill="currentColor"/><text x="12" y="13.9" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Arial, sans-serif" fill="#0d0e10">blog</text></svg></a>
-        <a href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener" aria-label="카카오톡 상담" title="카카오톡 상담"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/><text x="12" y="13.2" text-anchor="middle" font-size="5.4" font-weight="800" font-family="Arial, sans-serif" fill="#0d0e10">TALK</text></svg></a>
-      </div></div></div>
-  <div class="info">
-    <span>(주)스페이스삼삼일</span><span>대표 이동열</span><span>사업자등록번호 312-88-00560</span><span>실내건축공사업 등록 송파-22-나-14</span><br>
-    <span>서울시 송파구 법원로 11길 11, 문정현대지식산업센터 B동 312호</span><span>T. 02-2283-1331</span><span>E. space331d@naver.com</span>
+        <a href="https://blog.naver.com/space331d" target="_blank" rel="noopener" aria-label="네이버 블로그" title="네이버 블로그"><svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="14" rx="3.5" fill="currentColor"/><path d="M10 17.5l2 3.2 2-3.2z" fill="currentColor"/><text x="12" y="13.9" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">blog</text></svg></a>
+        <a href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener" aria-label="카카오톡 상담" title="카카오톡 상담"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/><text x="12" y="13.2" text-anchor="middle" font-size="5.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">TALK</text></svg></a>
+      </div>
+    </div>
   </div>
-  <div class="copy">© SPACE331 CO., LTD. All rights reserved.</div>
+  <div class="info">
+    <div class="links"><a>개인정보처리방침</a><a>프로젝트 문의</a></div>
+    <p><span>(주)스페이스삼삼일</span><span>대표 이동열</span><span>사업자등록번호 312-88-00560</span><span>실내건축공사업 등록 송파-22-나-14</span><br>
+    <span>서울시 송파구 법원로 11길 11, 문정현대지식산업센터 B동 312호</span><span>T. 02-2283-1331</span><span>E. space331d@naver.com</span></p>
+    <p class="copy">© SPACE331 CO., LTD. All rights reserved.</p>
+  </div>
 </div></footer>
 
+<!-- 하단 고정 바 -->
+<div class="qbar"><div class="wrap">
+  <p class="msg"><b>3분 공간 진단</b>으로 우리 회사에 필요한 면적과 예상 공사비를 확인해 보세요.</p>
+  <div class="acts">
+    <a class="qb tel" href="tel:02-2283-1331"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.6 3.5h3l1.4 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg><span>02-2283-1331</span></a>
+    <a class="qb talk" href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg><span>카톡 상담</span></a>
+    <a class="qb diag" href="#diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>3분 공간 진단</span></a>
+  </div>
+</div></div>
+<!--/FOOTER-->
+
+<!-- 첫 방문 팝업 (아임웹 팝업 기능으로 넣을 자리: 이미지·문구 교체, ON/OFF는 관리자에서) -->
+<div class="pop" role="dialog" aria-modal="true" aria-label="3분 공간 진단 안내"><div class="box">
+  <div class="body">
+    <img class="plogo" src="img/logo_color.svg" alt="SPACE 331 DESIGN STUDIO">
+    <p class="q">우리 회사에는 몇 평이 필요할까요?</p>
+    <p class="big">3분 공간 진단</p>
+    <p class="desc">인원과 회의실 수만 넣으면<br>필요한 면적과 예상 공사비를 바로 알려 드립니다.</p>
+    <ol class="chips"><li>인원·회의실 입력</li><li>필요 면적</li><li>예상 공사비</li></ol>
+    <div class="acts"><a class="pill red" href="#diag" data-close>3분 공간 진단 시작하기 →</a><a class="pill dline" href="tel:02-2283-1331" data-close>프로젝트 상담 문의</a></div>
+  </div>
+  <div class="foot"><button type="button" data-today>오늘 하루 보지 않기</button><button type="button" data-close>닫기 ✕</button></div>
+</div></div>
+
+<script src="common.js"></script>
 <script>
 (() => {
-  const story = document.querySelector('.story');
-  const bgs = [...document.querySelectorAll('.bg')], chs = [...document.querySelectorAll('.ch')];
-  const pts = [...document.querySelectorAll('.track .pt')], fill = document.querySelector('.track .fill');
-  const bar = document.querySelector('.topbar');
-  const counted = new Set();
-  function count(el) {
-    if (counted.has(el)) return; counted.add(el);
-    const to = +el.dataset.to, unit = to >= 100 ? 100 : 1, t0 = performance.now();
-    (function step() { const k = Math.max(0, Math.min(1, (performance.now() - t0) / 1000));
-      el.textContent = (Math.round(to * (1 - Math.pow(1 - k, 3)) / unit) * unit).toLocaleString('en-US');
-      if (k < 1) requestAnimationFrame(step); else el.textContent = to.toLocaleString('en-US'); })();
-  }
-  function onScroll() {
-    const total = story.offsetHeight - innerHeight;
-    const p = Math.min(1, Math.max(0, -story.getBoundingClientRect().top / total));
-    const idx = Math.min(chs.length - 1, Math.floor(p * chs.length));
-    bgs.forEach((b, i) => b.classList.toggle('on', i === idx));
-    chs.forEach((c, i) => { c.classList.toggle('on', i === idx); if (i === idx) c.querySelectorAll('[data-to]').forEach(count); });
-    pts.forEach((pt, i) => { pt.classList.toggle('on', i <= idx); pt.classList.toggle('cur', i === idx); });
-    fill.style.width = (p * 100) + '%';
-    bar.classList.toggle('solid', scrollY > 40);
-  }
-  pts.forEach((pt, i) => pt.addEventListener('click', () => {
-    const total = story.offsetHeight - innerHeight;
-    const top = story.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + total * (i + 0.15) / chs.length, behavior: 'smooth' });
+  // 첫 화면 사진 넘김
+  const slides = [...document.querySelectorAll('.slide')], dots = [...document.querySelectorAll('.hero .dots button')];
+  let cur = 0, timer;
+  function go(n) { cur = (n + slides.length) % slides.length; slides.forEach((s, i) => s.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.classList.toggle('on', i === cur)); restart(); }
+  const prm = new URLSearchParams(location.search);
+  function restart() { clearInterval(timer); if (!prm.has('slide')) timer = setInterval(() => go(cur + 1), 6000); }
+  if (prm.has('slide')) { cur = +prm.get('slide') || 0; slides.forEach((s, i) => s.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.classList.toggle('on', i === cur)); }
+  document.querySelector('.hero .prev').addEventListener('click', () => go(cur - 1));
+  document.querySelector('.hero .next').addEventListener('click', () => go(cur + 1));
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  restart();
+  // 영상: 누르면 그 자리에서 재생
+  document.querySelectorAll('.vbox').forEach(v => v.addEventListener('click', () => {
+    if (v.querySelector('iframe')) return;
+    v.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1" title="시공 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
   }));
-  document.querySelectorAll('.vcard').forEach(c => c.querySelector('.vth').addEventListener('click', e => {
-    const th = e.currentTarget; if (th.querySelector('iframe')) return;
-    th.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/' + c.dataset.yt + '?autoplay=1&rel=0&playsinline=1" title="시공 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
-  }));
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
-  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .2 });
-  document.querySelectorAll('.reveal, .why .item').forEach(c => io.observe(c));
+  // 첫 방문 팝업 ('오늘 하루 보지 않기'를 누르면 그날은 안 뜸)
+  const pop = document.querySelector('.pop'), today = new Date().toISOString().slice(0, 10);
+  const q = new URLSearchParams(location.search).get('popup');
+  let hidden = false; try { hidden = localStorage.getItem('s331_pop') === today; } catch (e) {}
+  if (q === '1' || (q !== '0' && !hidden)) setTimeout(() => pop.classList.add('show'), q === '1' ? 0 : 600);
+  pop.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => pop.classList.remove('show')));
+  pop.querySelector('[data-today]').addEventListener('click', () => { try { localStorage.setItem('s331_pop', today); } catch (e) {} pop.classList.remove('show'); });
+  pop.addEventListener('click', e => { if (e.target === pop) pop.classList.remove('show'); });
 })();
 </script>
-
 </body></html>
