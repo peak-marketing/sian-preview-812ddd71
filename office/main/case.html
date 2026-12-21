@@ -1,36 +1,36 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>(주)모요 | SPACE331 시공사례 상세 (예시)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css"><style>
-/* ===== 상세 맨 위: 프로젝트명 + 6가지 정보표 ===== */
-.d-top { padding: 64px 0 40px; }
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>(주)모요 | SPACE331 포트폴리오 상세 (예시)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css"><style>
+/* ===== 맨 위: 왼쪽 텍스트 스펙 + 오른쪽 큰 사진 (사진 비율이 남는 부분은 블랙) ===== */
+.d-top { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 64px; padding: 64px 0 0 max(20px, calc((100vw - 1200px) / 2)); }
 .crumb { font-size: 14px; color: var(--sub); display: flex; gap: 10px; }
 .crumb a:hover { color: var(--red); }
-.d-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 18px; }
-.d-title h1 { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
-.d-title p { font-size: 17px; color: var(--sub); margin-top: 8px; }
-.d-title .tab { flex: none; font-size: 13px; font-weight: 700; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 6px 14px; }
-.spec { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 32px; background: var(--gray); }
-.spec div { padding: 22px 24px; }
-.spec div + div { box-shadow: inset 1px 0 0 #fff; }
-.spec dt { font-size: 13px; color: var(--sub); font-weight: 500; }
-.spec dd { font-size: 18px; font-weight: 700; margin-top: 8px; letter-spacing: -0.01em; }
-.spec dd.todo { color: #A6A6A6; font-weight: 500; font-size: 15px; }
-.spec-note { font-size: 13px; color: #9a9da3; margin-top: 12px; }
+.d-info h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin-top: 26px; }
+.d-info .sub { font-size: 16px; color: var(--sub); margin-top: 10px; }
+.d-info .tab { display: inline-block; margin-top: 18px; font-size: 12px; font-weight: 700; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 5px 12px; }
+.spec { margin-top: 40px; }
+.spec div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 13px 0; }
+.spec dt { font-size: 15px; font-weight: 700; }
+.spec dd { font-size: 15px; line-height: 1.6; color: #34363c; }
+.spec dd small { display: block; font-size: 13px; color: #8a8d93; }
+.d-note { font-size: 12px; line-height: 1.6; color: #9a9da3; margin-top: 28px; }
+.d-photo { background: var(--black); min-height: 560px; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.d-photo img { width: 100%; height: 100%; object-fit: contain; }
 
-/* ===== 사진 ===== */
-.d-main img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.d-intro { padding-top: 56px; padding-bottom: 64px; }
+/* ===== 소개 + 사진 ===== */
+.d-intro { padding-top: 88px; padding-bottom: 64px; }
 .d-intro p { max-width: 860px; margin: 0 auto; text-align: center; font-size: 19px; line-height: 1.85; color: #2c2e33; }
-.pgrid { columns: 2; column-gap: 20px; }
-.pgrid img { width: 100%; margin-bottom: 20px; break-inside: avoid; }
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pgrid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.pgrid img.wide { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .d-photos { padding-bottom: 100px; }
 
-/* ===== 영상 ===== */
-.d-video { background: var(--gray); }
+/* ===== 영상 (영상이 있는 프로젝트만) ===== */
+.d-video { background: var(--black); color: #fff; }
+.d-video .sec-head p { color: rgba(255,255,255,.55); font-size: 14px; }
 .vbox { position: relative; display: block; max-width: 980px; margin: 0 auto; aspect-ratio: 16 / 9; background: #111 center/cover; cursor: pointer; overflow: hidden; }
 .vbox::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.12); transition: background .3s; }
 .vbox:hover::after { background: rgba(0,0,0,.02); }
 .vbox .play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--red); box-shadow: 0 8px 30px rgba(0,0,0,.3); }
 .vbox .play::before { content: ""; position: absolute; left: 31px; top: 25px; border-left: 20px solid #fff; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
-.vbox .vlabel { position: absolute; z-index: 1; left: 24px; bottom: 22px; font-style: normal; font-size: 14px; font-weight: 600; color: #fff; background: rgba(0,0,0,.55); padding: 8px 14px; border-radius: 999px; }
 .vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
 
 /* ===== 블로그 현장기 ===== */
@@ -39,11 +39,9 @@
 .blog-box small { font-size: 12px; font-weight: 700; letter-spacing: .2em; color: #03A94D; }
 .blog-box h3 { font-size: 24px; font-weight: 700; margin-top: 10px; letter-spacing: -0.02em; }
 .blog-box p { font-size: 15px; color: var(--sub); margin-top: 8px; line-height: 1.6; }
-.blog-box .todo { font-size: 13px; color: #9a9da3; margin-top: 6px; }
 
 /* ===== 다른 사례 + 진단 띠 ===== */
 .d-more { background: var(--char); color: #fff; }
-.d-more .eyebrow { color: #E86A72; }
 .d-cta { background: var(--red); color: #fff; padding: 64px 0; }
 .d-cta .wrap { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .d-cta h3 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
@@ -51,22 +49,22 @@
 .d-cta .btns { display: flex; gap: 10px; flex: none; }
 .d-cta .pill.white { color: var(--red); font-weight: 700; }
 
+@media (max-width: 1080px) {
+  .d-top { grid-template-columns: 1fr; gap: 36px; padding: 48px 20px 0; }
+  .d-photo { order: -1; min-height: 0; }
+}
 @media (max-width: 760px) {
-  .d-top { padding: 36px 0 28px; }
-  .d-title { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .d-title h1 { font-size: 30px; }
-  .d-title p { font-size: 15px; }
-  .spec { grid-template-columns: 1fr 1fr; margin-top: 24px; }
-  .spec div { padding: 16px 18px; }
-  .spec div + div { box-shadow: none; }
-  .spec div:nth-child(even) { box-shadow: inset 1px 0 0 #fff; }
-  .spec div:nth-child(n+3) { border-top: 1px solid #fff; }
-  .spec dd { font-size: 16px; }
-  .spec dd.todo { font-size: 13px; }
-  .d-intro { padding-top: 36px; padding-bottom: 40px; }
+  .d-top { padding: 0; gap: 28px; }
+  .d-photo { aspect-ratio: 4 / 3; }
+  .d-info { padding: 0 20px; }
+  .d-info h1 { font-size: 30px; margin-top: 18px; }
+  .spec { margin-top: 26px; }
+  .spec div { grid-template-columns: 88px 1fr; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .spec dt, .spec dd { font-size: 14px; }
+  .d-intro { padding-top: 48px; padding-bottom: 40px; }
   .d-intro p { font-size: 16px; text-align: left; }
-  .pgrid { columns: 1; }
-  .pgrid img { margin-bottom: 12px; }
+  .pgrid { grid-template-columns: 1fr; gap: 12px; }
+  .pgrid img.wide { aspect-ratio: 4 / 3; }
   .d-photos { padding-bottom: 64px; }
   .vbox .play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .vbox .play::before { left: 24px; top: 19px; border-left-width: 16px; border-top-width: 11px; border-bottom-width: 11px; }
@@ -82,65 +80,72 @@
 
 <header class="hd"><div class="wrap">
   <a class="logo" href="index.html"><img src="img/logo_black.svg" alt="SPACE 331 DESIGN STUDIO"></a>
-  <nav><a>회사소개</a><a class="on" href="index.html#works">시공사례</a><a>오피스 솔루션</a><a>프로젝트 문의</a></nav>
-  <div class="right"><a class="pill red" href="index.html#diag">3분 공간 진단</a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
+  <nav>
+    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en">Office Solution</span></span></a>
+    <a href="index.html#diag"><span class="sw"><span class="ko">3분진단</span><span class="en">3-Min Space Check</span></span></a>
+    <a class="on" href="index.html#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en">Portfolio</span></span></a>
+    <a><span class="sw"><span class="ko">회사소개</span><span class="en">About</span></span></a>
+  </nav>
+  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
 </div>
-<div class="mnav"><a>회사소개</a><a href="index.html#works">시공사례</a><a>오피스 솔루션</a><a>프로젝트 문의</a><a class="pill red" href="index.html#diag">3분 공간 진단</a></div>
+<div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="index.html#diag">3분진단<small>3-Min Space Check</small></a><a href="index.html#works">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
 </header>
 
-<!-- 맨 위: 6가지 핵심 정보 -->
-<section class="d-top"><div class="wrap">
-  <div class="crumb"><a href="index.html#works">시공사례</a><span>›</span><span>오피스</span></div>
-  <div class="d-title"><div><h1>(주)모요</h1><p>스타트업 업무 문화에 맞춘 오피스</p></div><span class="tab">오피스</span></div>
-  <dl class="spec">
-    <div><dt>지역</dt><dd>서울 서초구 강남대로</dd></div>
-    <div><dt>면적</dt><dd>약 180평</dd></div>
-    <div><dt>공사 기간</dt><dd class="todo">자료 받으면 입력</dd></div>
-    <div><dt>평당 시공가</dt><dd class="todo">공개 여부 확인 중</dd></div>
-    <div><dt>업종</dt><dd>스타트업</dd></div>
-    <div><dt>서비스 범위</dt><dd class="todo">자료 받으면 입력</dd></div>
-  </dl>
-  <p class="spec-note">※ 회색 칸은 자료를 받으면 채워 넣을 자리입니다. 표는 아임웹 글 안에 넣어 오픈 후 직원분이 직접 고칠 수 있게 만듭니다.</p>
-</div></section>
+<!-- 맨 위: 왼쪽 텍스트 스펙(6가지) + 오른쪽 큰 사진 -->
+<section class="d-top">
+  <div class="d-info">
+    <div class="crumb"><a href="index.html#works">포트폴리오</a><span>›</span><span>오피스</span></div>
+    <h1>(주)모요</h1>
+    <p class="sub">스타트업 업무 문화에 맞춘 오피스</p>
+    <span class="tab">오피스</span>
+    <dl class="spec">
+      <div><dt>지역</dt><dd>서울 서초구 강남대로</dd></div>
+      <div><dt>면적</dt><dd>약 180평</dd></div>
+      <div><dt>공사 기간</dt><dd>약 5주</dd></div>
+      <div><dt>평당 시공가</dt><dd>별도 문의<small>대형·맞춤 리모델링</small></dd></div>
+      <div><dt>업종</dt><dd>IT 스타트업</dd></div>
+      <div><dt>서비스 범위</dt><dd>설계, 시공</dd></div>
+    </dl>
+    <p class="d-note">※ 상세 내용은 아임웹 게시판 글로 만들어, 오픈 후 직원분이 항목·사진·영상을 직접 넣고 뺄 수 있게 합니다.</p>
+  </div>
+  <div class="d-photo"><img src="img/moyo/moyo_01.jpg" alt="(주)모요 라운지와 업무 카운터"></div>
+</section>
 
-<!-- 대표 사진 + 소개 -->
-<section class="wrap d-main"><img src="img/moyo/moyo_01.jpg" alt="(주)모요 라운지와 업무 카운터"></section>
+<!-- 소개 -->
 <section class="wrap d-intro"><p>스타트업의 업무 문화에 맞춰 전사 타운홀 라운지와 오픈형 업무공간을 만들고, 고차음 회의실과 폰부스를 구축했습니다.</p></section>
 
 <!-- 공간별 사진 -->
 <section class="wrap d-photos"><div class="pgrid">
-  <img class="rv" src="img/moyo/moyo_02.jpg" alt="타운홀 라운지 테이블">
-  <img class="rv" src="img/moyo/moyo_04.jpg" alt="창가 부스 좌석">
-  <img class="rv" src="img/moyo/moyo_07.jpg" alt="창가 업무석">
+  <img class="rv wide" src="img/moyo/moyo_02.jpg" alt="타운홀 라운지">
 </div></section>
 
-<!-- 시공 영상 -->
+<!-- 시공 영상 (영상이 있는 프로젝트만 넣음) -->
 <section class="sec d-video"><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>시공 영상</h2></div>
-  <span class="vbox" data-yt="4XQ2-Ekyev0" style="background-image:url(img/vid_moyo.jpg)"><i class="play"></i><em class="vlabel">▶ 시공 영상 보기</em></span>
+  <div class="sec-head"><div class="eyebrow">VIDEO</div><h2>시공 영상</h2><p>영상이 있는 프로젝트에만 표시됩니다.</p></div>
+  <span class="vbox" data-yt="4XQ2-Ekyev0" style="background-image:url(img/vid_moyo.jpg)"><i class="play"></i></span>
 </div></section>
 
 <!-- 블로그 현장기 -->
 <section class="wrap d-blog"><div class="blog-box">
-  <div><small>NAVER BLOG</small><h3>블로그 현장기</h3><p>공사 과정과 현장 이야기는 네이버 블로그에서 더 자세히 보실 수 있습니다.</p><p class="todo">※ 사례별 블로그 글 주소를 받으면 그 글로 바로 연결합니다.</p></div>
-  <a class="pill dline" href="https://blog.naver.com/space331d" target="_blank" rel="noopener">블로그 현장기 보기 →</a>
+  <div><small>NAVER BLOG</small><h3>블로그 현장기</h3><p>공사 과정과 현장 이야기는 네이버 블로그에서 더 자세히 보실 수 있습니다.</p></div>
+  <a class="pill dline" href="https://blog.naver.com/space331d/223785437191" target="_blank" rel="noopener">블로그 현장기 보기 →</a>
 </div></section>
 
 <!-- 다른 오피스 사례 -->
 <section class="sec d-more"><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">MORE PROJECTS</div><h2>다른 오피스 시공사례</h2></div>
+  <div class="sec-head"><div class="eyebrow">MORE PROJECTS</div><h2>다른 오피스 프로젝트</h2></div>
   <div class="grid3">
     <a class="card rv"><div class="ph"><img src="img/case_semperm_entry.jpg" alt="(주)셈페르엠 입구와 유리 회의실"></div><h3>(주)셈페르엠</h3><p>딥우드 루바와 블랙 곡선 유리 회의실의 프리미엄 모던 오피스</p></a>
     <a class="card rv"><div class="ph"><img src="img/case_greencos_room.jpg" alt="그린코스 서울사무소 대회의실"></div><h3>그린코스(주) 서울사무소</h3><p>브랜드 쇼룸과 곡선형 로비를 갖춘 2개 층 통합 사옥</p></a>
     <a class="card rv"><div class="ph"><img src="img/case_sundo_gallery.jpg" alt="(주)선도소프트 갤러리형 복도"></div><h3>(주)선도소프트</h3><p>명화와 조각품을 전시하는 갤러리형 오피스</p></a>
   </div>
-  <div class="more"><a class="pill wline" href="index.html#works">시공사례 목록으로</a></div>
+  <div class="more"><a class="pill wline" href="index.html#works">포트폴리오 목록으로</a></div>
 </div></section>
 
 <!-- 진단 띠 -->
 <section class="d-cta"><div class="wrap">
   <div><h3>우리 회사에는 몇 평이 필요할까요?</h3><p>인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 바로 알려 드립니다.</p></div>
-  <div class="btns"><a class="pill white" href="index.html#diag">3분 공간 진단 시작하기 →</a><a class="pill wline" href="tel:02-2283-1331">상담 02-2283-1331</a></div>
+  <div class="btns"><a class="pill white" href="index.html#diag">3분진단 시작하기 →</a><a class="pill wline">프로젝트 문의</a></div>
 </div></section>
 
 <!--FOOTER-->
@@ -149,12 +154,12 @@
     <div><a class="logo" href="index.html"><img src="img/logo_white.svg" alt="SPACE 331 DESIGN STUDIO"></a>
       <div class="call"><small>대표전화</small><a href="tel:02-2283-1331">02-2283-1331</a></div></div>
     <div class="rt">
-      <a class="pill wline dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>2027 회사소개서(지명원) PDF 다운로드</a>
+      <a class="pill wline dl" title="실제 홈페이지 제작 때 2027 지명원 PDF를 연결합니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>2027 회사소개서(지명원) PDF 다운로드</a>
       <div class="sns">
         <a href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener" aria-label="유튜브" title="유튜브"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg></a>
-        <a href="https://www.instagram.com/space331_official/" target="_blank" rel="noopener" aria-label="인스타그램" title="인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
         <a href="https://blog.naver.com/space331d" target="_blank" rel="noopener" aria-label="네이버 블로그" title="네이버 블로그"><svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="14" rx="3.5" fill="currentColor"/><path d="M10 17.5l2 3.2 2-3.2z" fill="currentColor"/><text x="12" y="13.9" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">blog</text></svg></a>
-        <a href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener" aria-label="카카오톡 상담" title="카카오톡 상담"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/><text x="12" y="13.2" text-anchor="middle" font-size="5.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">TALK</text></svg></a>
+        <a href="https://www.instagram.com/space331_official/" target="_blank" rel="noopener" aria-label="인스타그램" title="인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener" aria-label="카카오톡 1:1 상담" title="카카오톡 1:1 상담"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/><text x="12" y="13.2" text-anchor="middle" font-size="5.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">TALK</text></svg></a>
       </div>
     </div>
   </div>
@@ -166,15 +171,11 @@
   </div>
 </div></footer>
 
-<!-- 하단 고정 바 -->
-<div class="qbar"><div class="wrap">
-  <p class="msg"><b>3분 공간 진단</b>으로 우리 회사에 필요한 면적과 예상 공사비를 확인해 보세요.</p>
-  <div class="acts">
-    <a class="qb tel" href="tel:02-2283-1331"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.6 3.5h3l1.4 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.4v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg><span>02-2283-1331</span></a>
-    <a class="qb talk" href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/></svg><span>카톡 상담</span></a>
-    <a class="qb diag" href="index.html#diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>3분 공간 진단</span></a>
-  </div>
-</div></div>
+<!-- 휴대폰: 화면을 따라다니는 버튼 2개 (팝업 없음) -->
+<div class="qbar">
+  <a class="qb ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>프로젝트 문의</a>
+  <a class="qb chk" href="index.html#diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>3분진단</a>
+</div>
 <!--/FOOTER-->
 
 <script src="common.js"></script>
