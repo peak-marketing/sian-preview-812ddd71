@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>(주)모요 | SPACE331 포트폴리오 상세 (예시)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css"><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>(주)모요 | SPACE331 포트폴리오 상세 (예시)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css?v=20261221b"><style>
 /* ===== 맨 위: 왼쪽 텍스트 스펙 + 오른쪽 큰 사진 (사진 비율이 남는 부분은 블랙) ===== */
 .d-top { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 64px; padding: 64px 0 0 max(20px, calc((100vw - 1200px) / 2)); }
 .crumb { font-size: 14px; color: var(--sub); display: flex; gap: 10px; }
@@ -81,12 +81,12 @@
 <header class="hd"><div class="wrap">
   <a class="logo" href="index.html"><img src="img/logo_black.svg" alt="SPACE 331 DESIGN STUDIO"></a>
   <nav>
-    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en">Office Solution</span></span></a>
-    <a href="index.html#diag"><span class="sw"><span class="ko">3분진단</span><span class="en">3-Min Space Check</span></span></a>
-    <a class="on" href="index.html#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en">Portfolio</span></span></a>
-    <a><span class="sw"><span class="ko">회사소개</span><span class="en">About</span></span></a>
+    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en" aria-hidden="true">Office Solution</span></span></a>
+    <a href="index.html#diag"><span class="sw"><span class="ko">3분진단</span><span class="en" aria-hidden="true">3-Min Space Check</span></span></a>
+    <a class="on" href="index.html#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en" aria-hidden="true">Portfolio</span></span></a>
+    <a><span class="sw"><span class="ko">회사소개</span><span class="en" aria-hidden="true">About</span></span></a>
   </nav>
-  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
+  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en" aria-hidden="true">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
 </div>
 <div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="index.html#diag">3분진단<small>3-Min Space Check</small></a><a href="index.html#works">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
 </header>
@@ -178,7 +178,7 @@
 </div>
 <!--/FOOTER-->
 
-<script src="common.js"></script>
+<script src="common.js?v=20261221b"></script>
 <script>
 document.querySelectorAll('.vbox').forEach(v => v.addEventListener('click', () => {
   if (v.querySelector('iframe')) return;

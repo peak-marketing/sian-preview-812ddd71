@@ -48,13 +48,20 @@ img { display: block; max-width: 100%; }
 .hd.scrolled { box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); }
 .hd > .wrap { height: 84px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .hd .logo img { height: 46px; width: auto; }
-.hd nav { display: flex; gap: 56px; font-size: 16px; font-weight: 500; }
-/* 마우스를 올리면 한글 → 영문으로 바뀜 (글자 폭이 달라도 옆 메뉴가 밀리지 않게 영문은 겹쳐서 보여줌) */
+/* 메뉴 간격 64px: 가장 긴 영문(3-Min Space Check)이 나와도 옆 메뉴 글자와 17px 이상 떨어지게 (12/21 측정) */
+.hd nav { display: flex; gap: 64px; font-size: 16px; font-weight: 500; }
+/* 마우스를 올리면 한글 → 영문으로 바뀜 (글자 폭이 달라도 옆 메뉴가 밀리지 않게 영문은 겹쳐서 보여줌)
+   - 마우스가 있는 기기에서만 바뀜: 태블릿·휴대폰은 '올리기'가 없어서, 누를 때 영문으로만 바뀌고 이동이 안 되는 일을 막음
+   - 키보드(Tab)로 메뉴를 고를 때도 똑같이 바뀜 */
 .sw { position: relative; display: inline-block; }
 .sw .ko, .sw .en { display: block; transition: opacity .25s ease, transform .25s ease; }
 .sw .en { position: absolute; left: 50%; top: 0; white-space: nowrap; opacity: 0; transform: translate(-50%, 7px); letter-spacing: 0; }
-a:hover > .sw .ko, .sw:hover .ko { opacity: 0; transform: translateY(-7px); }
-a:hover > .sw .en, .sw:hover .en { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) {
+  a:hover > .sw .ko { opacity: 0; transform: translateY(-7px); }
+  a:hover > .sw .en { opacity: 1; transform: translate(-50%, 0); }
+}
+a:focus-visible > .sw .ko { opacity: 0; transform: translateY(-7px); }
+a:focus-visible > .sw .en { opacity: 1; transform: translate(-50%, 0); }
 .hd nav a { padding: 8px 0; }
 .hd nav a:hover, .hd nav a.on { color: var(--red); }
 .hd .right { justify-self: end; display: flex; align-items: center; gap: 14px; }
@@ -109,7 +116,7 @@ a:hover > .sw .en, .sw:hover .en { opacity: 1; transform: translate(-50%, 0); }
 .pop .foot button:hover { color: var(--ink); }
 
 @media (max-width: 1080px) {
-  .hd nav { gap: 32px; font-size: 15px; }
+  .hd nav { gap: 60px; font-size: 15px; } /* 예전 32px에서는 3-Min Space Check가 옆 메뉴와 11px 겹쳤음 */
 }
 @media (max-width: 760px) {
   :root { --bar: 64px; }

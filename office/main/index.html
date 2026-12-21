@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPACE331 메인 시안 (설계실 최종 요청 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css"><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPACE331 메인 시안 (설계실 최종 요청 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css?v=20261221b"><style>
 /* ===== ① 메인 히어로 (사진 자동 넘김 + 화살표·점) ===== */
 .hero { position: relative; height: clamp(560px, calc(100vh - 84px), 820px); overflow: hidden; background: #2a2a2a; color: #fff; }
 .slide { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transform: scale(1.05); transition: opacity 1.2s ease, transform 7s ease-out; }
@@ -90,12 +90,12 @@
 <header class="hd"><div class="wrap">
   <a class="logo" href="index.html"><img src="img/logo_black.svg" alt="SPACE 331 DESIGN STUDIO"></a>
   <nav>
-    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en">Office Solution</span></span></a>
-    <a href="#diag"><span class="sw"><span class="ko">3분진단</span><span class="en">3-Min Space Check</span></span></a>
-    <a href="#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en">Portfolio</span></span></a>
-    <a><span class="sw"><span class="ko">회사소개</span><span class="en">About</span></span></a>
+    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en" aria-hidden="true">Office Solution</span></span></a>
+    <a href="#diag"><span class="sw"><span class="ko">3분진단</span><span class="en" aria-hidden="true">3-Min Space Check</span></span></a>
+    <a href="#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en" aria-hidden="true">Portfolio</span></span></a>
+    <a><span class="sw"><span class="ko">회사소개</span><span class="en" aria-hidden="true">About</span></span></a>
   </nav>
-  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
+  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en" aria-hidden="true">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
 </div>
 <div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="#diag">3분진단<small>3-Min Space Check</small></a><a href="#works">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
 </header>
@@ -216,7 +216,7 @@
   <div class="foot"><button type="button" data-today>오늘 하루 보지 않기</button><button type="button" data-close>닫기 ✕</button></div>
 </div>
 
-<script src="common.js"></script>
+<script src="common.js?v=20261221b"></script>
 <script>
 (() => {
   // 첫 화면 사진 넘김 (자동 6초 + 화살표·점)
