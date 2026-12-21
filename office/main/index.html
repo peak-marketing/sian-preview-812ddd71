@@ -1,10 +1,11 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SPACE331 메인 시안 (설계실 최종 요청 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"><link rel="stylesheet" href="common.css?v=20261221b"><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SPACE331 메인 시안 (설계실 최종 요청 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="common.css?v=20261221c"><style>
 /* ===== ① 메인 히어로 (사진 자동 넘김 + 화살표·점) ===== */
 .hero { position: relative; height: clamp(560px, calc(100vh - 84px), 820px); overflow: hidden; background: #2a2a2a; color: #fff; }
 .slide { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transform: scale(1.05); transition: opacity 1.2s ease, transform 7s ease-out; }
 .slide.on { opacity: 1; transform: scale(1); }
 /* 밝은 화이트·아이보리 사진이라 흰 글씨가 읽히도록 아주 옅은 톤만 깔기 */
 .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 50% 38% at 50% 50%, rgba(0,0,0,.34), rgba(0,0,0,0) 74%), linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.16)); }
+.hero { touch-action: pan-y pinch-zoom; } /* 휴대폰: 옆으로 밀어서 사진 넘김 */
 .hero .txt { position: absolute; z-index: 2; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.35), 0 2px 28px rgba(0,0,0,.45); }
 .hero h1 { font-size: 64px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
 .hero .arr { position: absolute; z-index: 3; top: 50%; width: 56px; height: 56px; margin-top: -28px; display: flex; align-items: center; justify-content: center; color: #fff; opacity: .85; transition: opacity .2s; }
@@ -64,8 +65,17 @@
   .diag .wrap { grid-template-columns: 1fr 1fr; }
   .diag .go { grid-column: 1 / -1; justify-self: start; }
 }
-@media (max-width: 760px) {
-  .hero { height: 560px; }
+/* ===== 태블릿 (768~1023px) ===== */
+@media (max-width: 1023px) {
+  .hero h1 { font-size: 52px; }
+  .hero .dots button::before { top: -20px; bottom: -20px; } /* 점 누르는 영역 44px */
+  .vitem h3 { font-size: 16px; }
+  .gh .gmore { padding: 14px 22px; } /* 더보기 탭 누르는 영역 44px */
+}
+/* ===== 휴대폰 (320~767px) ===== */
+@media (max-width: 767px) {
+  /* 첫 화면이 휴대폰 화면 안에 딱 들어오게 (위 메뉴 64px + 아래 버튼 64px 빼고). 작은 폰에서도 사진 넘김 표시가 하단 버튼에 안 가려짐 */
+  .hero { height: 560px; height: clamp(420px, calc(100svh - 128px), 600px); }
   .hero h1 { font-size: 36px; }
   .hero .arr { display: none; }
   .hero .dots { bottom: 24px; }
@@ -78,11 +88,16 @@
   .grp + .grp { margin-top: 64px; }
   .gh { flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 18px; margin-bottom: 24px; }
   .gh h3 { font-size: 21px; }
-  .gh .gmore { position: static; padding: 9px 16px; font-size: 13px; }
+  .gh .gmore { position: static; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-size: 13px; }
   .vgrid { grid-template-columns: 1fr; gap: 32px; }
   .flist summary { font-size: 16px; padding: 22px 2px; }
   .flist .ans { padding: 0 2px 22px 28px; font-size: 15px; }
   .faq-cta { flex-direction: column; margin-top: 36px; }
+  .vitem h3 { font-size: 17px; }
+}
+@media (max-width: 359px) {
+  .hero h1 { font-size: 32px; }
+  .diag h2 { font-size: 25px; }
 }
 </style></head><body>
 
@@ -104,9 +119,9 @@
 <!-- ① 메인 히어로: 설계실 선정 사진 (자동 넘김 + 화살표·점). 사진은 오픈 후 관리자에서 직접 교체 -->
 <section class="hero">
   <div class="slide on" style="background-image:url(img/hero_lobby.jpg)"></div>
-  <div class="slide" style="background-image:url(img/hero_office.jpg)"></div>
-  <div class="slide" style="background-image:url(img/hero_meeting.jpg)"></div>
-  <div class="slide" style="background-image:url(img/hero_grenex.jpg)"></div>
+  <div class="slide" data-bg="img/hero_office.jpg"></div>
+  <div class="slide" data-bg="img/hero_meeting.jpg"></div>
+  <div class="slide" data-bg="img/hero_grenex.jpg"></div>
   <div class="txt"><h1>기업의 성장을<br>담는 공간</h1></div>
   <button class="arr prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 4l-8 8 8 8"/></svg></button>
   <button class="arr next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4l8 8-8 8"/></svg></button>
@@ -118,7 +133,7 @@
   <div>
     <div class="eyebrow">3-MIN SPACE CHECK</div>
     <h2>우리 회사에는<br><em>몇 평</em>이 필요할까요?</h2>
-    <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과<br class="pc-only">예상 공사비를 3분 안에 알려 드립니다.</p>
+    <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과 <br class="pc-only">예상 공사비를 3분 안에 알려 드립니다.</p>
   </div>
   <ol class="steps"><li><b>01</b>인원·회의실 수 입력</li><li><b>02</b>필요한 면적 계산</li><li><b>03</b>예상 공사비와 비슷한 사례 안내</li></ol>
   <a class="pill red go">3분진단 시작하기 →</a>
@@ -131,11 +146,11 @@
   <div class="grp">
     <div class="gh"><h3><small>OFFICE</small>오피스</h3><a class="gmore">오피스 포트폴리오 더보기</a></div>
     <div class="grid3">
-      <a class="card rv" href="case.html"><div class="ph"><img src="img/case_moyo.jpg" alt="(주)모요 오피스 라운지"></div><h3>(주)모요</h3><p>타운홀 라운지와 고차음 회의실을 갖춘 스타트업 오피스</p></a>
-      <a class="card rv"><div class="ph"><img src="img/case_semperm_entry.jpg" alt="(주)셈페르엠 입구와 유리 회의실"></div><h3>(주)셈페르엠</h3><p>딥우드 루바와 블랙 곡선 유리 회의실의 프리미엄 모던 오피스</p></a>
-      <a class="card rv"><div class="ph"><img src="img/case_greencos_room.jpg" alt="그린코스 서울사무소 대회의실"></div><h3>그린코스(주) 서울사무소</h3><p>브랜드 쇼룸과 곡선형 로비를 갖춘 2개 층 통합 사옥</p></a>
-      <a class="card rv"><div class="ph"><img src="img/case_sundo_gallery.jpg" alt="(주)선도소프트 갤러리형 복도"></div><h3>(주)선도소프트</h3><p>명화와 조각품을 전시하는 갤러리형 오피스</p></a>
-      <a class="card rv"><div class="ph"><img src="img/case_yeil_office.jpg" alt="예일세무법인 오픈 오피스"></div><h3>예일세무법인</h3><p>오픈 오피스·상담실·회의실을 명확히 나눈 전문직 사무공간</p></a>
+      <a class="card rv" href="case.html"><div class="ph"><img loading="lazy" decoding="async" src="img/case_moyo.jpg" alt="(주)모요 오피스 라운지"></div><h3>(주)모요</h3><p>타운홀 라운지와 고차음 회의실을 갖춘 스타트업 오피스</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_semperm_entry.jpg" alt="(주)셈페르엠 입구와 유리 회의실"></div><h3>(주)셈페르엠</h3><p>딥우드 루바와 블랙 곡선 유리 회의실의 프리미엄 모던 오피스</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_greencos_room.jpg" alt="그린코스 서울사무소 대회의실"></div><h3>그린코스(주) 서울사무소</h3><p>브랜드 쇼룸과 곡선형 로비를 갖춘 2개 층 통합 사옥</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_sundo_gallery.jpg" alt="(주)선도소프트 갤러리형 복도"></div><h3>(주)선도소프트</h3><p>명화와 조각품을 전시하는 갤러리형 오피스</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_yeil_office.jpg" alt="예일세무법인 오픈 오피스"></div><h3>예일세무법인</h3><p>오픈 오피스·상담실·회의실을 명확히 나눈 전문직 사무 공간</p></a>
       <div class="card empty rv"><div class="ph"><b>+</b>오픈 시점 추가 예정</div><h3>오피스 프로젝트</h3><p>새 프로젝트는 관리자에서 직접 등록합니다</p></div>
     </div>
   </div>
@@ -143,8 +158,8 @@
   <div class="grp">
     <div class="gh"><h3><small>EDUCATION</small>교육(학원)</h3><a class="gmore">교육 포트폴리오 더보기</a></div>
     <div class="grid3">
-      <a class="card rv"><div class="ph"><img src="img/case_yoon.jpg" alt="윤성해 국어학원 대기 라운지"></div><h3>윤성해 국어학원</h3><p>확장 이전으로 다시 찾아주신 재의뢰 프로젝트, 흡음·차음 강의실</p></a>
-      <a class="card rv"><div class="ph"><img src="img/case_crest.jpg" alt="더크레스트 영어학원 강의실"></div><h3>더크레스트 영어학원</h3><p>원장실·상담실·강의실 동선을 나눈 브라운·화이트 톤 어학원</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_yoon.jpg" alt="윤성해 국어학원 대기 라운지"></div><h3>윤성해 국어학원</h3><p>확장 이전으로 다시 맡겨 주신 프로젝트, 흡음·차음 강의실</p></a>
+      <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_crest.jpg" alt="더크레스트 영어학원 강의실"></div><h3>더크레스트 영어학원</h3><p>원장실·상담실·강의실 동선을 나눈 브라운·화이트 톤 어학원</p></a>
       <div class="card empty rv"><div class="ph"><b>+</b>오픈 시점 추가 예정</div><h3>교육(학원) 프로젝트</h3><p>새 프로젝트는 관리자에서 직접 등록합니다</p></div>
     </div>
   </div>
@@ -154,9 +169,9 @@
 <section class="sec vids"><div class="wrap">
   <div class="sec-head"><div class="eyebrow">OFFICE VIDEO</div><h2>영상으로 보는 오피스 시공 현장</h2></div>
   <div class="vgrid">
-    <div class="vitem rv"><span class="vbox" data-yt="4XQ2-Ekyev0" style="background-image:url(img/vid_moyo.jpg)"><i class="play"></i></span><h3>180평대 스타트업 오피스 투어</h3><p>(주)모요 · 서울 서초구</p></div>
-    <div class="vitem rv"><span class="vbox" data-yt="YyTzEF3qHmg" style="background-image:url(https://i.ytimg.com/vi/YyTzEF3qHmg/maxresdefault.jpg)"><i class="play"></i></span><h3>208평형 오피스·연구실 인테리어</h3><p>스페이스331 유튜브</p></div>
-    <div class="vitem rv"><span class="vbox" data-yt="NdqYbBAWArk" style="background-image:url(https://i.ytimg.com/vi/NdqYbBAWArk/maxresdefault.jpg)"><i class="play"></i></span><h3>80평대 2개 층 오피스 인테리어</h3><p>스페이스331 유튜브</p></div>
+    <div class="vitem rv"><span class="vbox" role="button" tabindex="0" aria-label="영상 재생: 180평대 스타트업 오피스 투어" data-yt="4XQ2-Ekyev0" style="background-image:url(img/vid_moyo.jpg)"><i class="play"></i></span><h3>180평대 스타트업 오피스 투어</h3><p>(주)모요 · 서울 서초구</p></div>
+    <div class="vitem rv"><span class="vbox" role="button" tabindex="0" aria-label="영상 재생: 208평형 오피스·연구실 인테리어" data-yt="YyTzEF3qHmg" style="background-image:url(https://i.ytimg.com/vi/YyTzEF3qHmg/maxresdefault.jpg)"><i class="play"></i></span><h3>208평형 오피스·연구실 인테리어</h3><p>스페이스331 유튜브</p></div>
+    <div class="vitem rv"><span class="vbox" role="button" tabindex="0" aria-label="영상 재생: 80평대 2개 층 오피스 인테리어" data-yt="NdqYbBAWArk" style="background-image:url(https://i.ytimg.com/vi/NdqYbBAWArk/maxresdefault.jpg)"><i class="play"></i></span><h3>80평대 2개 층 오피스 인테리어</h3><p>스페이스331 유튜브</p></div>
   </div>
   <div class="more"><a class="pill dline" href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener">유튜브 채널 보기 →</a></div>
 </div></section>
@@ -192,7 +207,7 @@
   <div class="info">
     <div class="links"><a>개인정보처리방침</a><a>프로젝트 문의</a></div>
     <p><span>(주)스페이스삼삼일</span><span>대표 이동열</span><span>사업자등록번호 312-88-00560</span><span>실내건축공사업 등록 송파-22-나-14</span><br>
-    <span>서울시 송파구 법원로 11길 11, 문정현대지식산업센터 B동 312호</span><span>T. 02-2283-1331</span><span>E. space331d@naver.com</span></p>
+    <span>서울시 송파구 법원로11길 11, 문정현대지식산업센터 B동 312호</span><span>T. 02-2283-1331</span><span>E. space331d@naver.com</span></p>
     <p class="copy">© SPACE331 CO., LTD. All rights reserved.</p>
   </div>
 </div></footer>
@@ -212,11 +227,12 @@
     <p class="desc">인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 바로 알려 드립니다.</p>
     <ol class="chips"><li>인원·회의실</li><li>필요 면적</li><li>예상 공사비</li></ol>
     <a class="pill red go" href="#diag" data-close>3분진단 시작하기 →</a>
+    <a class="ask" data-close>상담이 먼저라면 <b>프로젝트 문의 →</b></a>
   </div>
   <div class="foot"><button type="button" data-today>오늘 하루 보지 않기</button><button type="button" data-close>닫기 ✕</button></div>
 </div>
 
-<script src="common.js?v=20261221b"></script>
+<script src="common.js?v=20261221c"></script>
 <script>
 (() => {
   // 첫 화면 사진 넘김 (자동 6초 + 화살표·점)
@@ -225,26 +241,40 @@
   const dots = [...dotBox.children];
   let cur = 0, timer;
   const prm = new URLSearchParams(location.search);
-  function show() { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.classList.toggle('on', i === cur)); }
+  const load = s => { if (s.dataset.bg) { s.style.backgroundImage = 'url(' + s.dataset.bg + ')'; delete s.dataset.bg; } };
+  function show() { load(slides[cur]); slides.forEach((s, i) => s.classList.toggle('on', i === cur)); dots.forEach((d, i) => d.classList.toggle('on', i === cur)); }
+  if (document.readyState === 'complete') slides.forEach(load); else addEventListener('load', () => slides.forEach(load));
   function restart() { clearInterval(timer); if (!prm.has('slide')) timer = setInterval(() => go(cur + 1), 6000); }
   function go(n) { cur = (n + slides.length) % slides.length; show(); restart(); }
-  if (prm.has('slide')) cur = (+prm.get('slide') || 0) % slides.length;
+  if (prm.has('slide')) { const n = Math.floor(+prm.get('slide')) || 0; cur = ((n % slides.length) + slides.length) % slides.length; }
   show();
   document.querySelector('.hero .prev').addEventListener('click', () => go(cur - 1));
   document.querySelector('.hero .next').addEventListener('click', () => go(cur + 1));
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
   restart();
+  // 휴대폰·태블릿: 사진을 옆으로 밀면 넘어감 (위아래 스크롤은 그대로)
+  const hero = document.querySelector('.hero'); let sx = null, sy = 0;
+  hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   // 영상: 누르면 그 자리에서 재생
-  document.querySelectorAll('.vbox').forEach(v => v.addEventListener('click', () => {
-    if (v.querySelector('iframe')) return;
-    v.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1" title="시공 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');
-  }));
+  document.querySelectorAll('.vbox').forEach(v => {
+    const play = () => { if (v.querySelector('iframe')) return; v.insertAdjacentHTML('beforeend', '<iframe src="https://www.youtube-nocookie.com/embed/' + v.dataset.yt + '?autoplay=1&rel=0&playsinline=1" title="시공 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'); };
+    v.addEventListener('click', play);
+    v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+  });
   // PC 작은 팝업 ('오늘 하루 보지 않기'를 누르면 그날은 안 뜸. 휴대폰은 CSS로 숨김)
-  const pop = document.querySelector('.pop'), today = new Date().toISOString().slice(0, 10);
+  // 날짜는 한국 시간 기준 (예전엔 세계 표준시라 오전 9시에 풀렸음). '닫기'는 창을 닫기 전까지 기억
+  const pop = document.querySelector('.pop'), now = new Date();
+  const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   const q = prm.get('popup');
-  let hidden = false; try { hidden = localStorage.getItem('s331_pop') === today; } catch (e) {}
-  if (q === '1' || (q !== '0' && !hidden)) setTimeout(() => pop.classList.add('show'), q === '1' ? 0 : 600);
-  pop.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => pop.classList.remove('show')));
+  let hidden = false, closed = false;
+  try { hidden = localStorage.getItem('s331_pop') === today; closed = sessionStorage.getItem('s331_pop_closed') === '1'; } catch (e) {}
+  if (q === '1' || (q !== '0' && !hidden && !closed)) setTimeout(() => pop.classList.add('show'), q === '1' ? 0 : 600);
+  pop.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { try { sessionStorage.setItem('s331_pop_closed', '1'); } catch (e) {} pop.classList.remove('show'); }));
   pop.querySelector('[data-today]').addEventListener('click', () => { try { localStorage.setItem('s331_pop', today); } catch (e) {} pop.classList.remove('show'); });
 })();
 </script>

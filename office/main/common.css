@@ -1,12 +1,12 @@
 /* SPACE331 시안 공통 (헤더·푸터·휴대폰 하단 버튼·PC 작은 팝업) — 12/21 설계실 최종 요청 반영 */
 :root { --red: #C21318; --red-d: #A00F13; --ink: #141517; --black: #0B0B0C; --char: #18191B; --gray: #F3F3F1; --line: #E4E3DF; --sub: #5B5E66; --bar: 0px; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: 84px; }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* 아이폰을 가로로 돌려도 글씨가 멋대로 커지지 않게 */
 body { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: var(--ink); background: #fff; letter-spacing: -0.01em; word-break: keep-all; }
-a { color: inherit; text-decoration: none; cursor: pointer; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* 휴대폰에서 누를 때 생기는 회색 네모 없앰 */
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 img { display: block; max-width: 100%; }
-.wrap { max-width: 1240px; padding: 0 20px; margin: 0 auto; }
+.wrap { max-width: 1240px; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); margin: 0 auto; } /* PC는 그대로 20px, 아이폰 가로 화면에서는 노치(카메라 홈) 밖으로 */
 .sec { padding: 120px 0; }
 .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .22em; color: var(--red); }
 .sec-head { text-align: center; margin-bottom: 56px; }
@@ -47,6 +47,7 @@ img { display: block; max-width: 100%; }
 .hd { position: sticky; top: 0; z-index: 40; background: #fff; transition: box-shadow .3s; }
 .hd.scrolled { box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06); }
 .hd > .wrap { height: 84px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.hd .logo { justify-self: start; } /* 로고 그림만 눌리게 (예전엔 왼쪽 빈 곳 전체가 '처음으로' 링크였음) */
 .hd .logo img { height: 46px; width: auto; }
 /* 메뉴 간격 64px: 가장 긴 영문(3-Min Space Check)이 나와도 옆 메뉴 글자와 17px 이상 떨어지게 (12/21 측정) */
 .hd nav { display: flex; gap: 64px; font-size: 16px; font-weight: 500; }
@@ -66,9 +67,9 @@ a:focus-visible > .sw .en { opacity: 1; transform: translate(-50%, 0); }
 .hd nav a:hover, .hd nav a.on { color: var(--red); }
 .hd .right { justify-self: end; display: flex; align-items: center; gap: 14px; }
 .hd .right .pill { height: 44px; min-width: 132px; padding: 0 22px; font-size: 15px; }
-.burger { display: none; width: 40px; height: 40px; position: relative; }
-.burger i, .burger::before, .burger::after { content: ""; position: absolute; left: 9px; right: 9px; height: 2px; background: var(--ink); transition: transform .3s, opacity .3s; }
-.burger::before { top: 13px; } .burger i { top: 19px; } .burger::after { top: 25px; }
+.burger { display: none; width: 44px; height: 44px; position: relative; margin-right: -2px; } /* 누르는 영역 44px (PC에서는 안 보임) */
+.burger i, .burger::before, .burger::after { content: ""; position: absolute; left: 11px; right: 11px; height: 2px; background: var(--ink); transition: transform .3s, opacity .3s; }
+.burger::before { top: 15px; } .burger i { top: 21px; } .burger::after { top: 27px; }
 .hd.open .burger::before { transform: translateY(6px) rotate(45deg); }
 .hd.open .burger i { opacity: 0; }
 .hd.open .burger::after { transform: translateY(-6px) rotate(-45deg); }
@@ -111,14 +112,50 @@ a:focus-visible > .sw .en { opacity: 1; transform: translate(-50%, 0); }
 .pop .chips li { background: var(--gray); padding: 6px 9px; border-radius: 999px; }
 .pop .chips li + li::before { content: "→"; color: var(--red); margin-right: 5px; font-weight: 700; }
 .pop .go { display: flex; height: 48px; margin-top: 18px; width: 100%; }
+.pop .ask { display: block; margin-top: 2px; padding: 10px 0; text-align: center; font-size: 13px; color: var(--sub); }
+.pop .ask b { font-weight: 700; color: var(--ink); }
+.pop .ask:hover b { color: var(--red); }
 .pop .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
 .pop .foot button { padding: 12px 18px; }
 .pop .foot button:hover { color: var(--ink); }
 
+/* 시안에서 아직 연결 전인 버튼을 누르면 잠깐 뜨는 안내 (실제 홈페이지에는 없음) */
+.toast { position: fixed; z-index: 70; left: 50%; bottom: calc(28px + var(--bar)); transform: translate(-50%, 12px); width: max-content; max-width: calc(100vw - 40px); padding: 12px 24px; border-radius: 26px; background: rgba(20,21,23,.92); color: #fff; font-size: 14px; line-height: 1.5; text-align: center; white-space: pre-line; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
 @media (max-width: 1080px) {
   .hd nav { gap: 60px; font-size: 15px; } /* 예전 32px에서는 3-Min Space Check가 옆 메뉴와 11px 겹쳤음 */
 }
-@media (max-width: 760px) {
+
+/* ===== 태블릿 (768~1023px): PC 배치는 그대로 두고 크기·여백·누르는 영역만 조정 ===== */
+@media (max-width: 1023px) {
+  .sec { padding: 96px 0; }
+  .sec-head { margin-bottom: 44px; }
+  .sec-head h2 { font-size: 34px; }
+  .card h3 { font-size: 17px; }
+  .card p { font-size: 14px; }
+  /* 팝업을 작게 (설명·단계 칩 숨김) → 아이패드 세로에서 가운데 슬로건을 가리지 않게 */
+  .pop { top: 108px; }
+  .pop .desc, .pop .chips { display: none; }
+  .pop .foot button { min-height: 44px; }
+  /* 누르는 영역 44px 이상 (글자 위치·모양은 그대로: 안쪽 여백만큼 바깥 여백을 빼서 상쇄) */
+  .hd nav a { padding: 13px 0; }
+  .hd .logo, .ft .logo { display: inline-block; padding: 5px 0; margin: -5px 0; }
+  .ft .call a { padding: 7px 0; margin: -3px 0 -7px; }
+  .ft .links a { padding: 10px 0; margin: -10px 0; }
+}
+/* 휴대폰 가로 화면처럼 세로가 아주 낮으면 팝업이 화면을 다 가려서 숨김 (위 빨간 버튼으로 문의 가능) */
+@media (max-width: 1023px) and (max-height: 599px) {
+  .pop { display: none !important; }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  /* 아이패드 세로 폭: 로고·메뉴·버튼이 붙어 보이지 않게 로고와 버튼만 조금 줄임 */
+  .hd .logo img { height: 38px; }
+  .hd .right .pill { min-width: 0; padding: 0 18px; font-size: 14px; }
+}
+
+/* ===== 휴대폰 (320~767px) ===== */
+@media (max-width: 767px) {
   :root { --bar: 64px; }
   html { scroll-padding-top: 64px; }
   .sec { padding: 76px 0; }
@@ -137,7 +174,9 @@ a:focus-visible > .sw .en { opacity: 1; transform: translate(-50%, 0); }
   .hd nav, .hd .right .pill { display: none; }
   .burger { display: block; }
   .hd.open .mnav { display: flex; }
-  .mnav { flex-direction: column; padding: 8px 20px 24px; background: #fff; box-shadow: 0 12px 24px rgba(0,0,0,.08); }
+  /* 메뉴가 화면보다 길면(휴대폰 가로) 메뉴 안에서 스크롤, 메뉴 열린 동안 하단 버튼은 숨김 */
+  .mnav { flex-direction: column; padding: 8px max(20px, env(safe-area-inset-right)) 24px max(20px, env(safe-area-inset-left)); background: #fff; box-shadow: 0 12px 24px rgba(0,0,0,.08); max-height: calc(100vh - 64px); max-height: calc(100svh - 64px); overflow-y: auto; overscroll-behavior: contain; }
+  .hd.open ~ .qbar { display: none; }
   .mnav a { display: flex; align-items: baseline; gap: 10px; padding: 16px 0; font-size: 17px; font-weight: 600; border-bottom: 1px solid var(--line); }
   .mnav a small { font-size: 12px; font-weight: 500; color: #9a9da3; letter-spacing: 0; }
   .mnav .pill { margin-top: 18px; border: 0; padding: 0; justify-content: center; align-items: center; }
@@ -147,15 +186,20 @@ a:focus-visible > .sw .en { opacity: 1; transform: translate(-50%, 0); }
   .ft .logo img { height: 34px; }
   .ft .call a { font-size: 26px; }
   .ft .rt { align-items: flex-start; }
-  .ft .dl { font-size: 14px; padding: 0 20px; }
+  .ft .dl { font-size: 14px; padding: 0 20px; max-width: 100%; }
   .ft .info { margin-top: 36px; }
   .ft .info span { display: block; }
   .ft .info span + span::before { display: none; }
   /* 화면을 따라다니는 하단 버튼 2개: 프로젝트 문의 / 3분진단 */
-  .qbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(8px); box-shadow: 0 -4px 18px rgba(0,0,0,.1); }
+  .qbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 -4px 18px rgba(0,0,0,.1); }
   .qb { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 48px; border-radius: 999px; font-size: 15px; font-weight: 700; }
   .qb svg { width: 18px; height: 18px; flex: none; }
   .qb.ask { background: var(--ink); color: #fff; }
   .qb.chk { background: var(--red); color: #fff; }
   .pop { display: none !important; }
+}
+/* 아주 작은 휴대폰 (320~359px) */
+@media (max-width: 359px) {
+  .ft .dl { font-size: 13px; padding: 0 14px; gap: 6px; } /* 지명원 버튼이 오른쪽 여백을 넘지 않게 */
+  .qb { font-size: 14px; gap: 5px; }
 }
