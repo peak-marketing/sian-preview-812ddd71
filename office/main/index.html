@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SPACE331 메인 시안 (설계실 최종 요청 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="common.css?v=20261221c"><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SPACE331 메인 시안 (12/22 수정사항 반영)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="common.css?v=20261228a"><style>
 /* ===== ① 메인 히어로 (사진 자동 넘김 + 화살표·점) ===== */
 .hero { position: relative; height: clamp(560px, calc(100vh - 84px), 820px); overflow: hidden; background: #2a2a2a; color: #fff; }
 .slide { position: absolute; inset: 0; background: center/cover no-repeat; opacity: 0; transform: scale(1.05); transition: opacity 1.2s ease, transform 7s ease-out; }
@@ -7,36 +7,42 @@
 .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 50% 38% at 50% 50%, rgba(0,0,0,.34), rgba(0,0,0,0) 74%), linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.16)); }
 .hero { touch-action: pan-y pinch-zoom; } /* 휴대폰: 옆으로 밀어서 사진 넘김 */
 .hero .txt { position: absolute; z-index: 2; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.35), 0 2px 28px rgba(0,0,0,.45); }
-.hero h1 { font-size: 64px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; }
+/* 12/22 요청 7번: 슬로건을 가로 한 줄로, 가운데 */
+.hero h1 { font-size: 64px; line-height: 1.24; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+/* 12/22 요청 8번: 슬로건 아래 흰색 '3분 진단 시작하기' (마우스를 올리면 글씨 색만 빨강) */
+.hero .cta { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 30px; margin-top: 30px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; text-shadow: none; box-shadow: 0 6px 22px rgba(0,0,0,.18); transition: color .25s; }
+.hero .cta:hover, .hero .cta:focus-visible { color: var(--red); }
 .hero .arr { position: absolute; z-index: 3; top: 50%; width: 56px; height: 56px; margin-top: -28px; display: flex; align-items: center; justify-content: center; color: #fff; opacity: .85; transition: opacity .2s; }
 .hero .arr:hover { opacity: 1; }
 .hero .arr.prev { left: 28px; } .hero .arr.next { right: 28px; }
 .hero .arr svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 6px rgba(0,0,0,.45)); }
-.hero .dots { position: absolute; z-index: 3; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 10px; }
-.hero .dots button { position: relative; width: 34px; height: 3px; padding: 0; background: rgba(255,255,255,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 1px 8px rgba(0,0,0,.35); transition: background .3s; }
-.hero .dots button::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; } /* 누르기 쉽게 터치 영역만 넓힘 */
+/* 12/22 요청 6번: 사진 넘김 표시를 작은 동그라미로 */
+.hero .dots { position: absolute; z-index: 3; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 12px; }
+.hero .dots button { position: relative; width: 8px; height: 8px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 1px 6px rgba(0,0,0,.3); transition: background .3s; }
+.hero .dots button::before { content: ""; position: absolute; left: -6px; right: -6px; top: -12px; bottom: -12px; } /* 누르기 쉽게 터치 영역만 넓힘 */
 .hero .dots button.on { background: #fff; }
 
-/* ===== ② 3분진단 (블랙 바탕 + 작고 강렬한 레드 포인트) ===== */
-.diag { background: var(--black); color: #fff; padding: 76px 0; border-top: 4px solid var(--red); }
-.diag .wrap { display: grid; grid-template-columns: 1.25fr 1fr auto; align-items: center; gap: 48px; }
-.diag h2 { font-size: 36px; line-height: 1.32; font-weight: 700; letter-spacing: -0.03em; margin-top: 12px; }
+/* ===== ② 3분진단 (12/22 요청 9번: 흰 바탕, 위 빨간 선 없음 → 첫 화면은 사진으로만 끝남(요청 5번)) =====
+   헤더가 양쪽 끝으로 넓어진 만큼 이 구간도 같은 여백으로 넓게: 왼쪽 제목·설명 / 오른쪽 3단계 + 아래 가는 화살표 라인 */
+.diag { background: #fff; padding: 92px 0 100px; }
+.diag .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 56px; }
+.diag h2 { font-size: clamp(26px, 2.3vw, 34px); line-height: 1.32; font-weight: 700; letter-spacing: -0.03em; margin-top: 12px; }
 .diag h2 em { font-style: normal; color: var(--red); }
-.diag .lead { font-size: 16px; line-height: 1.7; color: rgba(255,255,255,.66); margin-top: 12px; }
-.diag .steps { list-style: none; display: grid; gap: 10px; }
-.diag .steps li { display: flex; align-items: center; gap: 14px; font-size: 16px; font-weight: 600; padding: 14px 18px; background: rgba(255,255,255,.05); border-left: 2px solid var(--red); }
-.diag .steps b { font-size: 13px; font-weight: 800; color: var(--red); letter-spacing: .08em; }
-.diag .go { height: 60px; padding: 0 34px; font-size: 17px; font-weight: 700; }
+.diag .lead { font-size: 16px; line-height: 1.7; color: var(--sub); margin-top: 12px; text-wrap: balance; } /* 두 줄이 될 때 한 단어만 떨어지지 않게 */
+/* 칸 폭은 글자 길이에 맞춰 나눔 → 03처럼 긴 문구도 PC에서 한 줄 */
+.diag .steps { list-style: none; display: flex; gap: 14px; }
+.diag .steps li { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-height: 58px; font-size: 14px; font-weight: 600; line-height: 1.45; padding: 12px 14px; background: var(--gray); border-left: 2px solid var(--red); }
+.diag .steps b { flex: none; font-size: 12px; font-weight: 800; color: var(--red); letter-spacing: .08em; }
+.diag .aline { margin-top: 26px; }
 
-/* ===== ③ 포트폴리오 (다크: 오피스 6개 / 구분선 / 교육 3개) ===== */
+/* ===== ③ 포트폴리오 (블랙 바탕 그대로: 오피스 6개 / 교육 3개) =====
+   12/22 요청 10번: 설명 글 삭제 / 11번: 두꺼운 선·회색 버튼 → 가는 선 + 작은 글씨 / 12번: '오피스' 글씨 작게 */
 .works { background: var(--char); color: #fff; }
-.works .sec-head p { color: rgba(255,255,255,.6); }
-.grp + .grp { margin-top: 96px; }
-.gh { position: relative; display: flex; align-items: flex-end; justify-content: space-between; border-top: 2px solid rgba(255,255,255,.85); padding-top: 22px; margin-bottom: 34px; }
-.gh h3 { display: flex; align-items: baseline; gap: 14px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.gh h3 small { font-size: 12px; font-weight: 700; letter-spacing: .22em; color: var(--red); }
-.gh .gmore { position: absolute; right: 0; top: -2px; background: #7E8085; color: #fff; font-size: 14px; font-weight: 600; padding: 10px 22px; transition: background .25s; }
-.gh .gmore:hover { background: var(--red); }
+.grp + .grp { margin-top: 88px; }
+.gh { display: flex; align-items: flex-end; gap: 36px; margin-bottom: 30px; }
+.gh h3 { flex: none; display: flex; align-items: baseline; gap: 12px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; }
+.gh h3 small { font-size: 11px; font-weight: 700; letter-spacing: .22em; color: var(--red); }
+.gh .aline { flex: 1; font-size: 13px; }
 
 /* ===== ④ 오피스 유튜브 영상 3편 ===== */
 .vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
@@ -61,34 +67,34 @@
 .flist .ans { padding: 0 6px 28px 36px; font-size: 16px; line-height: 1.85; color: #44474e; }
 .faq-cta { display: flex; justify-content: center; gap: 12px; margin-top: 56px; }
 
-@media (max-width: 1080px) {
-  .diag .wrap { grid-template-columns: 1fr 1fr; }
-  .diag .go { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 1180px) {
+  .diag .wrap { grid-template-columns: 1fr; gap: 36px; }
 }
 /* ===== 태블릿 (768~1023px) ===== */
 @media (max-width: 1023px) {
   .hero h1 { font-size: 52px; }
-  .hero .dots button::before { top: -20px; bottom: -20px; } /* 점 누르는 영역 44px */
+  .hero .dots { gap: 18px; }
+  .hero .dots button::before { left: -9px; right: -9px; top: -18px; bottom: -18px; } /* 점 누르는 영역 26×44px */
   .vitem h3 { font-size: 16px; }
-  .gh .gmore { padding: 14px 22px; } /* 더보기 탭 누르는 영역 44px */
+  .aline { padding-bottom: 8px; margin-bottom: -8px; } /* 더보기 누르는 영역 44px */
 }
 /* ===== 휴대폰 (320~767px) ===== */
 @media (max-width: 767px) {
   /* 첫 화면이 휴대폰 화면 안에 딱 들어오게 (위 메뉴 64px + 아래 버튼 64px 빼고). 작은 폰에서도 사진 넘김 표시가 하단 버튼에 안 가려짐 */
   .hero { height: 560px; height: clamp(420px, calc(100svh - 128px), 600px); }
-  .hero h1 { font-size: 36px; }
+  .hero h1 { font-size: min(36px, 8.2vw); } /* 한 줄 유지: 320px 폰에서도 넘치지 않는 크기 */
+  .hero .cta { height: 48px; padding: 0 26px; margin-top: 22px; font-size: 15px; }
   .hero .arr { display: none; }
   .hero .dots { bottom: 24px; }
-  .diag { padding: 56px 0; }
-  .diag .wrap { grid-template-columns: 1fr; gap: 28px; }
-  .diag h2 { font-size: 27px; }
+  .diag { padding: 60px 0 64px; }
+  .diag .wrap { gap: 28px; }
+  .diag h2 { font-size: 26px; }
   .diag .lead { font-size: 15px; }
-  .diag .steps li { font-size: 15px; padding: 12px 16px; }
-  .diag .go { justify-self: stretch; height: 56px; }
+  .diag .steps { flex-direction: column; gap: 10px; }
+  .diag .steps li { min-height: 0; padding: 13px 16px; font-size: 15px; }
   .grp + .grp { margin-top: 64px; }
-  .gh { flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 18px; margin-bottom: 24px; }
-  .gh h3 { font-size: 21px; }
-  .gh .gmore { position: static; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-size: 13px; }
+  .gh { flex-direction: column; align-items: stretch; gap: 6px; margin-bottom: 24px; }
+  .gh h3 { font-size: 18px; }
   .vgrid { grid-template-columns: 1fr; gap: 32px; }
   .flist summary { font-size: 16px; padding: 22px 2px; }
   .flist .ans { padding: 0 2px 22px 28px; font-size: 15px; }
@@ -96,23 +102,22 @@
   .vitem h3 { font-size: 17px; }
 }
 @media (max-width: 359px) {
-  .hero h1 { font-size: 32px; }
-  .diag h2 { font-size: 25px; }
+  .diag h2 { font-size: 23px; }
 }
 </style></head><body>
 
 <!--HEADER-->
 <header class="hd"><div class="wrap">
-  <a class="logo" href="index.html"><img src="img/logo_black.svg" alt="SPACE 331 DESIGN STUDIO"></a>
+  <a class="logo" href="index.html"><img src="img/logo_gray.svg" alt="SPACE 331 DESIGN STUDIO"></a>
   <nav>
     <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en" aria-hidden="true">Office Solution</span></span></a>
-    <a href="#diag"><span class="sw"><span class="ko">3분진단</span><span class="en" aria-hidden="true">3-Min Space Check</span></span></a>
-    <a href="#works"><span class="sw"><span class="ko">포트폴리오</span><span class="en" aria-hidden="true">Portfolio</span></span></a>
+    <a href="diagnosis.html"><span class="sw"><span class="ko">3분진단</span><span class="en" aria-hidden="true">3-Min Space Check</span></span></a>
+    <a href="portfolio.html"><span class="sw"><span class="ko">포트폴리오</span><span class="en" aria-hidden="true">Portfolio</span></span></a>
     <a><span class="sw"><span class="ko">회사소개</span><span class="en" aria-hidden="true">About</span></span></a>
   </nav>
   <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en" aria-hidden="true">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
 </div>
-<div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="#diag">3분진단<small>3-Min Space Check</small></a><a href="#works">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
+<div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="diagnosis.html">3분진단<small>3-Min Space Check</small></a><a href="portfolio.html">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
 </header>
 <!--/HEADER-->
 
@@ -122,29 +127,31 @@
   <div class="slide" data-bg="img/hero_office.jpg"></div>
   <div class="slide" data-bg="img/hero_meeting.jpg"></div>
   <div class="slide" data-bg="img/hero_grenex.jpg"></div>
-  <div class="txt"><h1>기업의 성장을<br>담는 공간</h1></div>
+  <div class="txt"><h1>기업의 성장을 담는 공간</h1><a class="cta" href="diagnosis.html">3분 진단 시작하기</a></div>
   <button class="arr prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 4l-8 8 8 8"/></svg></button>
   <button class="arr next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4l8 8-8 8"/></svg></button>
   <div class="dots"></div>
 </section>
 
-<!-- ② 3분진단 -->
-<section class="diag" id="diag"><div class="wrap">
+<!-- ② 3분진단 (흰 바탕, 넓은 틀) -->
+<section class="diag" id="diag"><div class="wrap wide">
   <div>
     <div class="eyebrow">3-MIN SPACE CHECK</div>
-    <h2>우리 회사에는<br><em>몇 평</em>이 필요할까요?</h2>
-    <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과 <br class="pc-only">예상 공사비를 3분 안에 알려 드립니다.</p>
+    <h2>우리 회사에는 <em>몇 평</em>이 필요할까요?</h2>
+    <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 3분 안에 알려 드립니다.</p>
   </div>
-  <ol class="steps"><li><b>01</b>인원·회의실 수 입력</li><li><b>02</b>필요한 면적 계산</li><li><b>03</b>예상 공사비와 비슷한 사례 안내</li></ol>
-  <a class="pill red go">3분진단 시작하기 →</a>
+  <div>
+    <ol class="steps"><li><b>01</b>인원·회의실 수 입력</li><li><b>02</b>필요한 면적 계산</li><li><b>03</b>예상 공사비와 비슷한 사례 안내</li></ol>
+    <a class="aline" href="diagnosis.html">3분 진단 시작하기</a>
+  </div>
 </div></section>
 
-<!-- ③ 포트폴리오: 오피스 6개(2줄) / 구분선 / 교육(학원) 3개(1줄) -->
+<!-- ③ 포트폴리오: 오피스 6개(2줄) / 교육(학원) 3개(1줄). 블랙 바탕 그대로 -->
 <section class="sec works" id="works"><div class="wrap">
-  <div class="sec-head"><div class="eyebrow">PORTFOLIO</div><h2>포트폴리오</h2><p>직접 설계하고 시공한 오피스와 교육 공간입니다.</p></div>
+  <div class="sec-head"><div class="eyebrow">PORTFOLIO</div><h2>포트폴리오</h2></div>
 
   <div class="grp">
-    <div class="gh"><h3><small>OFFICE</small>오피스</h3><a class="gmore">오피스 포트폴리오 더보기</a></div>
+    <div class="gh"><h3><small>OFFICE</small>오피스</h3><a class="aline w" href="portfolio.html?cat=office">오피스 포트폴리오 더보기</a></div>
     <div class="grid3">
       <a class="card rv" href="case.html"><div class="ph"><img loading="lazy" decoding="async" src="img/case_moyo.jpg" alt="(주)모요 오피스 라운지"></div><h3>(주)모요</h3><p>타운홀 라운지와 고차음 회의실을 갖춘 스타트업 오피스</p></a>
       <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_semperm_entry.jpg" alt="(주)셈페르엠 입구와 유리 회의실"></div><h3>(주)셈페르엠</h3><p>딥우드 루바와 블랙 곡선 유리 회의실의 프리미엄 모던 오피스</p></a>
@@ -156,7 +163,7 @@
   </div>
 
   <div class="grp">
-    <div class="gh"><h3><small>EDUCATION</small>교육(학원)</h3><a class="gmore">교육 포트폴리오 더보기</a></div>
+    <div class="gh"><h3><small>EDUCATION</small>교육(학원)</h3><a class="aline w" href="portfolio.html?cat=edu">교육 포트폴리오 더보기</a></div>
     <div class="grid3">
       <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_yoon.jpg" alt="윤성해 국어학원 대기 라운지"></div><h3>윤성해 국어학원</h3><p>확장 이전으로 다시 맡겨 주신 프로젝트, 흡음·차음 강의실</p></a>
       <a class="card rv"><div class="ph"><img loading="lazy" decoding="async" src="img/case_crest.jpg" alt="더크레스트 영어학원 강의실"></div><h3>더크레스트 영어학원</h3><p>원장실·상담실·강의실 동선을 나눈 브라운·화이트 톤 어학원</p></a>
@@ -186,7 +193,7 @@
     <details><summary><span><b>Q</b>공사 완료 후 하자보수(A/S)와 추가 보수 대응은 어떻게 진행되나요?</span></summary><div class="ans">준공 완료 후 계약 조건에 따른 정식 하자보수(A/S) 기간 및 하자이행보증증권 발행이 가능하며, 입주 후 발생하는 소소한 조정이나 향후 인원 증원에 따른 추가·부분 리모델링도 전담 담당자가 빠르게 대응해 드립니다. 실제 시공 고객사의 확장 이전 및 재의뢰 비율이 높은 이유도 준공 이후까지 이어지는 책임 관리에 있습니다.</div></details>
   </div>
   <!-- 페이지 아래쪽 진단·상담 버튼 (12/16 요청 5번 '메인 상단/하단에서도 진단·상담 버튼') -->
-  <div class="faq-cta"><a class="pill red" href="#diag">3분진단 시작하기 →</a><a class="pill dline">프로젝트 문의</a></div>
+  <div class="faq-cta"><a class="pill red" href="diagnosis.html">3분진단 시작하기 →</a><a class="pill dline">프로젝트 문의</a></div>
 </div></section>
 
 <!--FOOTER-->
@@ -215,24 +222,24 @@
 <!-- 휴대폰: 화면을 따라다니는 버튼 2개 (팝업 없음) -->
 <div class="qbar">
   <a class="qb ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>프로젝트 문의</a>
-  <a class="qb chk" href="#diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>3분진단</a>
+  <a class="qb chk" href="diagnosis.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>3분진단</a>
 </div>
 <!--/FOOTER-->
 
-<!-- PC 첫 화면 작은 팝업 (레드 포인트, '오늘 하루 보지 않기'). 아임웹 팝업 기능으로 넣을 자리 -->
+<!-- PC 첫 화면 팝업 (화면 가운데, 레드 포인트, '오늘 하루 보지 않기'). 아임웹 팝업 기능으로 넣을 자리 -->
 <div class="pop" role="dialog" aria-label="3분 공간 진단 안내">
   <div class="top"><small>3-MIN SPACE CHECK</small><b>3분 공간 진단</b></div>
   <div class="body">
     <p class="q">우리 회사에는 몇 평이 필요할까요?</p>
     <p class="desc">인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비를 바로 알려 드립니다.</p>
     <ol class="chips"><li>인원·회의실</li><li>필요 면적</li><li>예상 공사비</li></ol>
-    <a class="pill red go" href="#diag" data-close>3분진단 시작하기 →</a>
+    <a class="pill red go" href="diagnosis.html">3분진단 시작하기 →</a>
     <a class="ask" data-close>상담이 먼저라면 <b>프로젝트 문의 →</b></a>
   </div>
   <div class="foot"><button type="button" data-today>오늘 하루 보지 않기</button><button type="button" data-close>닫기 ✕</button></div>
 </div>
 
-<script src="common.js?v=20261221c"></script>
+<script src="common.js?v=20261228a"></script>
 <script>
 (() => {
   // 첫 화면 사진 넘김 (자동 6초 + 화살표·점)

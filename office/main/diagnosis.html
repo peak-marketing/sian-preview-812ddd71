@@ -1,0 +1,643 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SPACE331 3분 공간 진단 시안</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="common.css?v=20261228a"><style>
+/* ===== 3분 공간 진단 (12/21 시안: 메인 시안과 같은 블랙·레드 #C21318 톤) ===== */
+.dg-col { max-width: 920px; margin: 0 auto; }
+
+/* 위쪽 제목 + 4단계 표시 */
+.dg-head { background: var(--black); color: #fff; padding: 72px 0 60px; border-top: 4px solid var(--red); }
+.dg-head h1 { font-size: 44px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; margin-top: 12px; }
+.dg-head .lead { font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.66); margin-top: 14px; }
+.dg-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 40px; }
+.dg-steps li { padding: 14px 16px; background: rgba(255,255,255,.05); border-top: 2px solid rgba(255,255,255,.16); font-size: 15px; font-weight: 600; color: rgba(255,255,255,.45); transition: color .3s, border-color .3s; }
+.dg-steps li b { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: rgba(255,255,255,.35); margin-bottom: 4px; }
+.dg-steps li.done { color: rgba(255,255,255,.75); border-color: rgba(194,19,24,.55); }
+.dg-steps li.on { color: #fff; border-color: var(--red); }
+.dg-steps li.on b, .dg-steps li.done b { color: var(--red); }
+
+/* 본문 */
+.dg { background: var(--gray); padding: 56px 0 120px; }
+.panel { display: none; }
+.panel.on { display: block; animation: dgIn .45s ease; }
+@keyframes dgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.panel h2:focus { outline: none; }
+.box { background: #fff; padding: 44px 48px; }
+.box + .box { margin-top: 16px; }
+.box.dark { background: var(--black); color: #fff; }
+.bh { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 26px; }
+.bh h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.bh p { width: 100%; font-size: 15px; line-height: 1.65; color: var(--sub); margin-top: -2px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--gray); color: var(--sub); }
+.note { font-size: 13px; line-height: 1.75; color: #85888e; margin-top: 16px; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; }
+.acts .pill { min-width: 260px; height: 58px; font-size: 17px; font-weight: 700; }
+.acts-note { text-align: center; font-size: 14px; color: var(--sub); margin-top: 14px; }
+.tlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--sub); text-decoration: underline; text-underline-offset: 4px; }
+.tlink:hover { color: var(--ink); }
+.err { display: none; margin-top: 14px; text-align: center; font-size: 14px; font-weight: 600; color: var(--red); }
+.err.show { display: block; }
+
+/* ① 공간 선택 */
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.type { display: flex; flex-direction: column; gap: 10px; min-height: 250px; padding: 40px 36px 34px; text-align: left; background: var(--gray); border-top: 3px solid transparent; transition: border-color .25s, box-shadow .25s, transform .25s, background .25s; }
+.type:hover, .type:focus-visible { background: #fff; border-color: var(--red); box-shadow: 0 14px 34px rgba(0,0,0,.08); transform: translateY(-2px); outline: none; }
+.type small { font-size: 12px; font-weight: 800; letter-spacing: .2em; color: var(--red); }
+.type b { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.type p { font-size: 15px; line-height: 1.65; color: var(--sub); }
+.type .go { margin-top: auto; padding-top: 14px; font-size: 15px; font-weight: 700; }
+.type.main { border-color: var(--red); } /* 오피스가 기본이라 빨간 줄로 먼저 눈에 띄게 */
+.type.main .go { color: var(--red); }
+
+/* ② 정보 입력 */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.f { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px 18px 22px; background: var(--gray); }
+.f.fa { flex-wrap: wrap; row-gap: 10px; }
+.f .lb { font-size: 16px; font-weight: 600; }
+.f .lb em { font-style: normal; color: var(--red); margin-left: 2px; }
+.f .lb small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+.f.bad { box-shadow: inset 0 0 0 2px var(--red); }
+.stp { display: flex; align-items: center; flex: none; }
+.stp button { width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #D3D2CD; font-size: 22px; font-weight: 500; line-height: 1; display: flex; align-items: center; justify-content: center; transition: box-shadow .2s; }
+.stp button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.stp label { display: flex; align-items: baseline; justify-content: center; width: 78px; }
+.stp input { width: 46px; height: 44px; border: 0; background: transparent; text-align: right; font: inherit; font-size: 22px; font-weight: 700; color: var(--ink); -moz-appearance: textfield; appearance: textfield; }
+.stp input::-webkit-outer-spin-button, .stp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stp input:focus { outline: none; }
+.stp input::placeholder { color: #B5B4AF; }
+.stp label span { font-size: 14px; color: var(--sub); margin-left: 3px; }
+.area-in { display: flex; align-items: center; gap: 10px; }
+.area-in input { width: 104px; height: 48px; padding: 0 14px; border: 0; border-radius: 0; background: #fff; box-shadow: inset 0 0 0 1px #D3D2CD; font: inherit; font-size: 18px; font-weight: 700; text-align: right; color: var(--ink); -webkit-appearance: none; appearance: none; }
+.area-in input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.unit { display: flex; padding: 3px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #D3D2CD; }
+.unit button { height: 40px; min-width: 50px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--sub); }
+.unit button.on { background: var(--ink); color: #fff; }
+
+/* ③ 결과 */
+.sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sum span { font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--gray); }
+.area-box { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; }
+.area-box .k { font-size: 15px; font-weight: 600; color: rgba(255,255,255,.7); }
+.area-box .big { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; }
+.area-box .big b { font-size: 64px; line-height: 1.1; font-weight: 800; letter-spacing: -0.04em; }
+.area-box .big b i { font-style: normal; font-size: 30px; font-weight: 700; margin-left: 4px; color: var(--red); }
+.area-box .big span { font-size: 16px; color: rgba(255,255,255,.55); }
+.area-box .cmp { font-size: 15px; line-height: 1.6; color: rgba(255,255,255,.8); margin-top: 12px; }
+.area-box .cmp b { color: #fff; }
+.bd { list-style: none; font-size: 14px; color: rgba(255,255,255,.62); border-left: 2px solid var(--red); padding-left: 18px; }
+.bd li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.bd li b { color: #fff; font-weight: 600; white-space: nowrap; }
+.bd .t { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--red); padding-bottom: 6px; }
+.tiers { display: grid; gap: 10px; }
+.tier { display: grid; grid-template-columns: 190px 1fr; align-items: center; gap: 24px; padding: 24px 28px; background: var(--gray); }
+.tier.rec { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
+.tier .nm { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.tier .badge { font-size: 12px; font-weight: 700; color: #fff; background: var(--red); padding: 3px 9px; border-radius: 999px; letter-spacing: 0; }
+.tier .up { font-size: 13px; color: var(--sub); margin-top: 6px; }
+.tier .price { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.tier .price span { white-space: nowrap; }
+.tier .desc { font-size: 14px; line-height: 1.65; color: var(--sub); margin-top: 6px; }
+.period { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.period b { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; }
+.period span { font-size: 16px; color: var(--sub); }
+.flow { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 24px; }
+.flow li { padding: 16px 14px 18px; background: var(--gray); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.flow li b { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--red); margin-bottom: 6px; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cases.two { grid-template-columns: repeat(2, 1fr); }
+.cs { display: block; }
+.cs .ph { aspect-ratio: 4 / 3; overflow: hidden; background: #E5E4E0; }
+.cs .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.cs:hover .ph img { transform: scale(1.04); }
+.cs h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; }
+.cs p { font-size: 14px; line-height: 1.55; color: var(--sub); margin-top: 4px; }
+.cs .tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: .04em; margin-top: 6px; }
+.big-note { font-size: 14px; line-height: 1.7; font-weight: 600; padding: 14px 18px; background: #FBEDED; color: #7d1013; margin-top: 18px; }
+.cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.cta h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.cta p { font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.62); margin-top: 8px; }
+.cta .pill { height: 58px; padding: 0 34px; font-size: 17px; font-weight: 700; flex: none; }
+.under { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 18px; }
+
+/* ④ 상담 신청 */
+.attach { background: var(--black); color: #fff; padding: 22px 26px; margin-bottom: 30px; }
+.attach .t { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--red); }
+.attach ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; margin-top: 10px; font-size: 14px; color: rgba(255,255,255,.66); }
+.attach li b { color: #fff; font-weight: 600; margin-left: 6px; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+.fi { display: flex; flex-direction: column; gap: 8px; }
+.fi.wide { grid-column: 1 / -1; }
+.fi > label, .fi > .lb2 { font-size: 15px; font-weight: 600; }
+.fi > label em, .fi > .lb2 em { font-style: normal; color: var(--red); margin-left: 2px; }
+.fi input, .fi select, .fi textarea { width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 0; background: var(--gray); font: inherit; font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .2s, background .2s; }
+.fi select { padding-right: 44px; background: var(--gray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141517' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center / 16px; }
+.fi textarea { height: 130px; padding: 14px 16px; line-height: 1.6; resize: vertical; }
+.fi input:focus, .fi select:focus, .fi textarea:focus { outline: none; background-color: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.fi input::placeholder, .fi textarea::placeholder { color: #A3A6AB; }
+.fi .msg { display: none; font-size: 13px; font-weight: 600; color: var(--red); }
+.fi.bad input, .fi.bad .agree { box-shadow: inset 0 0 0 2px var(--red); }
+.fi.bad .msg { display: block; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label { position: relative; }
+.radios input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.radios span { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--gray); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+.radios input:checked + span { background: var(--ink); color: #fff; }
+.radios input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.agree { padding: 12px 20px 14px; background: var(--gray); }
+.agree .ck { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.agree .ck input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--red); -webkit-appearance: auto; appearance: auto; background: none; box-shadow: none; }
+.agree details summary { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 600; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.agree details summary::-webkit-details-marker { display: none; }
+.agree dl { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; font-size: 13px; line-height: 1.7; color: var(--sub); padding: 4px 0 6px; }
+.agree dt { font-weight: 700; color: var(--ink); }
+.hp { position: absolute !important; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* 접수 완료 */
+.fin { text-align: center; padding-top: 64px; padding-bottom: 60px; }
+.fin .ok { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; }
+.fin .ok svg { width: 34px; height: 34px; }
+.fin h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin-top: 26px; }
+.fin p { font-size: 16px; line-height: 1.75; color: var(--sub); margin-top: 12px; }
+.demo { display: inline-block; margin-top: 22px; padding: 10px 16px; background: var(--gray); font-size: 13px; line-height: 1.6; color: var(--sub); }
+
+/* 학원 */
+.kw { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 28px; }
+.kw span { font-size: 14px; font-weight: 600; padding: 9px 14px; background: var(--gray); border-left: 2px solid var(--red); }
+
+/* ===== 태블릿 (768~1023px) ===== */
+@media (max-width: 1023px) {
+  .box { padding: 36px 32px; }
+  .tier { grid-template-columns: 150px 1fr; padding: 22px 24px; }
+  .tier .price { font-size: 21px; }
+  .flow li { padding: 14px 10px 16px; font-size: 13px; }
+  .cta { flex-direction: column; align-items: flex-start; }
+}
+/* ===== 휴대폰 (320~767px) ===== */
+@media (max-width: 767px) {
+  .dg-head { padding: 44px 0 36px; }
+  .dg-head h1 { font-size: 32px; }
+  .dg-head .lead { font-size: 15px; }
+  .dg-steps { gap: 4px; margin-top: 26px; }
+  .dg-steps li { padding: 10px 8px; font-size: 12px; letter-spacing: -0.03em; }
+  .dg-steps li b { font-size: 11px; margin-bottom: 2px; }
+  .dg { padding: 20px 0 72px; }
+  .box { padding: 28px 20px; }
+  .box + .box { margin-top: 12px; }
+  .bh { margin-bottom: 20px; }
+  .bh h2 { font-size: 22px; }
+  .bh p { font-size: 14px; }
+  .types { grid-template-columns: 1fr; gap: 12px; }
+  .type { min-height: 0; padding: 28px 24px 24px; }
+  .type b { font-size: 24px; }
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .f { padding: 14px 14px 14px 18px; }
+  .f.fa .area-in { flex: 1 1 230px; justify-content: flex-end; } /* 칸이 좁으면 다음 줄로 내려가서 넓게 */
+  .area-in input { flex: 1; width: 0; min-width: 96px; }
+  .acts { flex-direction: column; align-items: stretch; margin-top: 24px; }
+  .acts .pill { min-width: 0; width: 100%; height: 56px; }
+  .area-box { grid-template-columns: 1fr; gap: 22px; }
+  .area-box .big b { font-size: 52px; }
+  .area-box .big b i { font-size: 26px; }
+  .tier { grid-template-columns: 1fr; gap: 12px; padding: 20px; }
+  .tier .nm { font-size: 20px; }
+  .tier .price { font-size: 20px; }
+  .period b { font-size: 28px; }
+  .period span { font-size: 15px; }
+  .flow { grid-template-columns: 1fr; gap: 6px; margin-top: 20px; }
+  .flow li { display: flex; align-items: center; gap: 12px; padding: 13px 16px; font-size: 14px; }
+  .flow li b { margin: 0; flex: none; }
+  .cases, .cases.two { grid-template-columns: 1fr; gap: 14px; }
+  .cs { display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 16px; }
+  .cs h3 { margin-top: 0; font-size: 16px; }
+  .cs p { font-size: 13px; }
+  .cta h2 { font-size: 22px; }
+  .cta .pill { width: 100%; height: 56px; }
+  .under { flex-direction: column; align-items: center; gap: 0; }
+  .attach { padding: 18px 20px; margin-bottom: 24px; }
+  .attach ul { grid-template-columns: 1fr; }
+  .form { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .agree { padding: 10px 16px 12px; }
+  .agree dl { grid-template-columns: 1fr; gap: 0; }
+  .agree dd { margin-bottom: 6px; }
+  .fin { padding-top: 44px; padding-bottom: 40px; }
+  .fin h2 { font-size: 24px; }
+  .fin p { font-size: 15px; }
+}
+@media (max-width: 359px) {
+  .dg-head h1 { font-size: 28px; }
+  .dg-steps li { font-size: 11px; padding: 9px 5px; }
+  .f { flex-wrap: wrap; padding: 14px 14px 12px 16px; gap: 6px; }
+  .f .stp, .f .area-in { margin-left: auto; }
+  .f .lb { font-size: 15px; }
+  .stp label { width: 70px; }
+  .area-box .big b { font-size: 46px; }
+  .cs { grid-template-columns: 96px 1fr; gap: 12px; }
+}
+</style></head><body>
+
+<!--HEADER-->
+<header class="hd"><div class="wrap">
+  <a class="logo" href="index.html"><img src="img/logo_gray.svg" alt="SPACE 331 DESIGN STUDIO"></a>
+  <nav>
+    <a><span class="sw"><span class="ko">오피스 솔루션</span><span class="en" aria-hidden="true">Office Solution</span></span></a>
+    <a class="on" href="diagnosis.html" aria-current="page"><span class="sw"><span class="ko">3분진단</span><span class="en" aria-hidden="true">3-Min Space Check</span></span></a>
+    <a href="portfolio.html"><span class="sw"><span class="ko">포트폴리오</span><span class="en" aria-hidden="true">Portfolio</span></span></a>
+    <a><span class="sw"><span class="ko">회사소개</span><span class="en" aria-hidden="true">About</span></span></a>
+  </nav>
+  <div class="right"><a class="pill red"><span class="sw"><span class="ko">프로젝트 문의</span><span class="en" aria-hidden="true">Contact Us</span></span></a><button class="burger" type="button" aria-label="메뉴"><i></i></button></div>
+</div>
+<div class="mnav"><a>오피스 솔루션<small>Office Solution</small></a><a href="diagnosis.html">3분진단<small>3-Min Space Check</small></a><a href="portfolio.html">포트폴리오<small>Portfolio</small></a><a>회사소개<small>About</small></a><a class="pill red">프로젝트 문의<small>Contact Us</small></a></div>
+</header>
+<!--/HEADER-->
+
+<!-- 진단 제목 + 단계 표시 -->
+<section class="dg-head"><div class="wrap"><div class="dg-col">
+  <div class="eyebrow">3-MIN SPACE CHECK</div>
+  <h1>3분 공간 진단</h1>
+  <p class="lead">인원과 회의실 수만 넣으면 필요한 면적과 예상 공사비, 공사 기간을 바로 알려 드립니다.<br class="pc-only"> 연락처 없이도 결과를 먼저 확인하실 수 있습니다.</p>
+  <ol class="dg-steps" aria-label="진단 단계"><li><b>01</b>공간 선택</li><li><b>02</b>정보 입력</li><li><b>03</b>결과 확인</li><li><b>04</b>상담 신청</li></ol>
+</div></div></section>
+
+<main class="dg" id="dg"><div class="wrap"><div class="dg-col">
+
+  <!-- ① 공간 선택 -->
+  <section class="panel" data-step="type">
+    <div class="box">
+      <div class="bh"><h2 tabindex="-1">어떤 공간을 준비하고 계신가요?</h2></div>
+      <div class="types">
+        <button class="type main" type="button" data-go="input"><small>OFFICE</small><b>오피스</b><p>인원과 회의실 수로 필요한 면적, 예상 공사비 3단계, 예상 공사 기간을 계산해 드립니다.</p><span class="go">진단 시작하기 →</span></button>
+        <button class="type" type="button" data-go="academy"><small>EDUCATION</small><b>교육(학원)</b><p>학원 시공 사례를 확인하고 바로 상담을 신청하실 수 있습니다.</p><span class="go">학원 사례 보기 →</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 정보 입력 (오피스) -->
+  <section class="panel" data-step="input">
+    <div class="box">
+      <div class="bh"><h2 tabindex="-1">몇 가지만 알려 주세요</h2><p>숫자는 대략적으로 넣어 주셔도 괜찮습니다.</p></div>
+      <div class="fields">
+        <div class="f" data-f="now"><div class="lb">지금 인원<em>*</em><small>함께 일하는 인원</small></div>
+          <div class="stp"><button type="button" data-d="-1" aria-label="지금 인원 줄이기">−</button><label><input id="q-now" type="number" inputmode="numeric" min="1" max="2000" placeholder="0" aria-label="지금 인원"><span>명</span></label><button type="button" data-d="1" aria-label="지금 인원 늘리기">+</button></div></div>
+        <div class="f"><div class="lb">늘어날 인원<small>1~2년 안에 늘어날 예정</small></div>
+          <div class="stp"><button type="button" data-d="-1" aria-label="늘어날 인원 줄이기">−</button><label><input id="q-add" type="number" inputmode="numeric" min="0" max="2000" value="0" aria-label="늘어날 인원"><span>명</span></label><button type="button" data-d="1" aria-label="늘어날 인원 늘리기">+</button></div></div>
+        <div class="f"><div class="lb">대회의실<small>8명 이상</small></div>
+          <div class="stp"><button type="button" data-d="-1" aria-label="대회의실 줄이기">−</button><label><input id="q-big" type="number" inputmode="numeric" min="0" max="50" value="1" aria-label="대회의실 개수"><span>개</span></label><button type="button" data-d="1" aria-label="대회의실 늘리기">+</button></div></div>
+        <div class="f"><div class="lb">소회의실<small>4~6명</small></div>
+          <div class="stp"><button type="button" data-d="-1" aria-label="소회의실 줄이기">−</button><label><input id="q-small" type="number" inputmode="numeric" min="0" max="50" value="1" aria-label="소회의실 개수"><span>개</span></label><button type="button" data-d="1" aria-label="소회의실 늘리기">+</button></div></div>
+        <div class="f"><div class="lb">대표실·임원실<small>개인 사무실 개수</small></div>
+          <div class="stp"><button type="button" data-d="-1" aria-label="대표실·임원실 줄이기">−</button><label><input id="q-ceo" type="number" inputmode="numeric" min="0" max="50" value="1" aria-label="대표실·임원실 개수"><span>개</span></label><button type="button" data-d="1" aria-label="대표실·임원실 늘리기">+</button></div></div>
+        <div class="f fa" data-f="area"><div class="lb">전용면적<small>정한 공간이 있을 때만 (선택)</small></div>
+          <div class="area-in"><input id="q-area" type="number" inputmode="decimal" min="0" step="any" placeholder="선택" aria-label="전용면적"><div class="unit" role="group" aria-label="면적 단위"><button type="button" class="on" data-u="py" aria-pressed="true">평</button><button type="button" data-u="m2" aria-pressed="false">㎡</button></div></div></div>
+      </div>
+      <p class="err" id="err-in" role="alert"></p>
+      <div class="acts"><button class="pill red" type="button" id="btn-calc">결과 보기 →</button></div>
+      <p class="acts-note">연락처를 넣지 않아도 결과를 먼저 보실 수 있습니다.</p>
+      <div class="under"><button class="tlink" type="button" data-go="type">← 공간 다시 고르기</button></div>
+    </div>
+  </section>
+
+  <!-- ③ 결과 -->
+  <section class="panel" data-step="result" aria-live="polite">
+    <div class="box">
+      <div class="bh"><h2 tabindex="-1">진단 결과</h2><button class="tlink" type="button" data-go="input">조건 바꾸기</button></div>
+      <div class="sum" id="r-sum"></div>
+    </div>
+    <div class="box dark">
+      <div class="area-box">
+        <div><div class="k" id="r-area-k">우리 회사에 필요한 면적</div><div class="big"><b id="r-area">0<i>평</i></b><span id="r-m2"></span></div><p class="cmp" id="r-cmp" hidden></p></div>
+        <ul class="bd" id="r-bd"></ul>
+      </div>
+    </div>
+    <div class="box">
+      <div class="bh"><h2>예상 공사비 3단계</h2><span class="chip">VAT 별도</span></div>
+      <div class="tiers" id="r-tiers"></div>
+      <p class="note" id="r-calc"></p>
+    </div>
+    <div class="box">
+      <div class="bh"><h2>예상 공사 기간</h2></div>
+      <div class="period" id="r-period"></div>
+      <ol class="flow"><li><b>STEP 1</b>현장 실측·설계</li><li><b>STEP 2</b>철거·인허가 검토 (석면·소방)</li><li><b>STEP 3</b>목공·전기·설비·공조</li><li><b>STEP 4</b>도장·필름·바닥·가구 마감</li><li><b>STEP 5</b>준공청소·시운전·입주</li></ol>
+      <p class="note">※ 예상 공기는 표준 오피스 기준 참고 일정이며, 건물 작업규정(야간/주말 제한), 석면·원상복구·인허가 여부 및 연휴 일정에 따라 변동될 수 있습니다.</p>
+    </div>
+    <div class="box">
+      <div class="bh"><h2>규모가 비슷한 실제 현장</h2><span class="chip">최대 3곳</span></div>
+      <div class="cases" id="r-cases"></div>
+      <p class="note">※ 현장 철거·원상복구, 냉난방기 신설, 전기 증설 및 소방 공사 여부에 따라 실제 견적은 변동될 수 있습니다.</p>
+      <p class="big-note" id="r-big" hidden>200평 이상 대형 공간은 현장 조건에 따라 차이가 커서, 상담을 통해 정확히 안내해 드립니다.</p>
+    </div>
+    <div class="box dark">
+      <div class="cta"><div><h2>이 결과로 상담을 받아 보세요</h2><p>진단 결과가 함께 전달되어 같은 내용을 다시 설명하지 않으셔도 됩니다.</p></div><button class="pill red" type="button" data-go="form">상담 신청하기 →</button></div>
+    </div>
+    <div class="under"><a class="tlink">학원이신가요? 학원 상담 바로가기 →</a><button class="tlink" type="button" id="btn-reset">처음부터 다시 하기</button></div>
+  </section>
+
+  <!-- ④ 상담 신청 -->
+  <section class="panel" data-step="form">
+    <div class="box">
+      <div class="bh"><h2 tabindex="-1">상담 신청</h2><p>남겨 주신 연락처로 담당자가 연락드립니다.</p></div>
+      <div class="attach"><div class="t">함께 전달되는 진단 결과</div><ul id="f-attach"></ul></div>
+      <form class="form" id="form" novalidate>
+        <div class="fi"><label for="f-co">회사명</label><input id="f-co" name="company" autocomplete="organization" placeholder="예: (주)스페이스"></div>
+        <div class="fi" data-req="name"><label for="f-name">담당자 성함<em>*</em></label><input id="f-name" name="name" autocomplete="name" placeholder="성함"><span class="msg">담당자 성함을 넣어 주세요.</span></div>
+        <div class="fi" data-req="tel"><label for="f-tel">연락처<em>*</em></label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"><span class="msg">연락 가능한 전화번호를 넣어 주세요.</span></div>
+        <div class="fi" data-req="mail"><label for="f-mail">이메일</label><input id="f-mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@company.com"><span class="msg">이메일 주소를 다시 확인해 주세요.</span></div>
+        <div class="fi"><label for="f-loc">공사 지역</label><input id="f-loc" name="location" placeholder="예: 서울 송파구"></div>
+        <div class="fi"><label for="f-when">희망 공사 시기</label><select id="f-when" name="when"><option value="">선택해 주세요</option><option>1개월 안</option><option>1~3개월 안</option><option>3~6개월 안</option><option>6개월 이후</option><option>아직 정하지 않음</option></select></div>
+        <div class="fi wide"><span class="lb2" id="lb-tier">관심 있는 단계</span><div class="radios" id="f-tiers" role="radiogroup" aria-labelledby="lb-tier"><label><input type="radio" name="tier" value="실용"><span>실용</span></label><label><input type="radio" name="tier" value="균형"><span>균형</span></label><label><input type="radio" name="tier" value="품격"><span>품격</span></label><label><input type="radio" name="tier" value="상담 후 결정" checked><span>상담 후 결정</span></label></div></div>
+        <div class="fi wide"><label for="f-msg">문의 내용</label><textarea id="f-msg" name="message" placeholder="이전·확장 계획, 꼭 필요한 공간 등을 자유롭게 적어 주세요."></textarea></div>
+        <div class="fi wide" data-req="agree"><div class="agree">
+          <label class="ck"><input type="checkbox" id="f-agree"> [필수] 개인정보 수집·이용에 동의합니다</label>
+          <details><summary>내용 보기</summary><dl>
+            <dt>수집 항목</dt><dd>(필수) 담당자 성함, 연락처 / (입력 시) 회사명, 이메일, 공사 지역, 희망 공사 시기, 관심 단계, 문의 내용, 진단 입력 내용과 결과</dd>
+            <dt>이용 목적</dt><dd>공간 진단 상담 회신 및 견적 안내</dd>
+            <dt>보유 기간</dt><dd>상담 완료 후 1년 <span style="color:#A00F13">(※ 시안: 보유 기간은 확정 후 반영)</span></dd>
+            <dt>동의 거부</dt><dd>동의하지 않으실 수 있으나, 이 경우 상담 신청이 어렵습니다.</dd>
+          </dl></details>
+        </div><span class="msg">개인정보 수집·이용에 동의해 주세요.</span></div>
+        <div class="fi wide" data-req="agree2"><div class="agree">
+          <label class="ck"><input type="checkbox" id="f-agree2"> [필수] 개인정보 국외 이전에 동의합니다</label>
+          <details><summary>내용 보기</summary><dl>
+            <dt>이전 항목</dt><dd>위 상담 신청 내용 전체</dd>
+            <dt>이전받는 자</dt><dd>Google LLC</dd>
+            <dt>이전 국가</dt><dd>미국 등 Google 데이터센터 소재 국가</dd>
+            <dt>시기·방법</dt><dd>상담 신청 버튼을 누를 때 인터넷으로 전송</dd>
+            <dt>목적·기간</dt><dd>상담 내역 보관(구글 스프레드시트)과 접수 메일 발송 / 상담 완료 후 1년 <span style="color:#A00F13">(※ 시안: 보유 기간은 확정 후 반영)</span></dd>
+            <dt>동의 거부</dt><dd>동의하지 않으실 수 있으나, 이 경우 온라인 상담 신청이 어렵습니다. 전화(02-2283-1331)나 프로젝트 문의로 상담을 받으실 수 있습니다.</dd>
+          </dl></details>
+        </div><span class="msg">국외 이전에 동의해 주세요. 원하지 않으시면 전화나 프로젝트 문의를 이용해 주세요.</span></div>
+        <div class="hp" aria-hidden="true"><label>홈페이지 주소 (비워 두세요)<input type="text" id="f-hp" name="website" tabindex="-1" autocomplete="off"></label></div>
+      </form>
+      <div class="acts"><button class="pill red" type="submit" form="form" id="btn-send">상담 신청하기</button></div>
+      <div class="under"><button class="tlink" type="button" data-go="result">← 결과로 돌아가기</button></div>
+    </div>
+  </section>
+
+  <!-- 접수 완료 -->
+  <section class="panel" data-step="done">
+    <div class="box fin">
+      <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 tabindex="-1">상담 신청이 접수되었습니다</h2>
+      <p>담당자가 확인 후 남겨 주신 연락처로 연락드리겠습니다.<br class="pc-only"> 급한 문의는 대표전화 <a href="tel:02-2283-1331"><b>02-2283-1331</b></a>로 연락 주세요.</p>
+      <div class="acts"><a class="pill dline" href="portfolio.html?cat=edu">포트폴리오 보기</a><button class="pill red" type="button" id="btn-again">처음 화면으로</button></div>
+      <p class="demo" id="demo-note" hidden>※ 시안에서는 실제로 보내지지 않습니다. 실제 홈페이지에서는 메일·알림톡으로 접수되고 진단 관리 시트에 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- 교육(학원): 계산 없이 학원 사례 + 상담 (12/3 약속한 간단 버전) -->
+  <section class="panel" data-step="academy">
+    <div class="box">
+      <div class="bh"><div><div class="eyebrow">EDUCATION</div><h2 tabindex="-1" style="margin-top:10px">학원은 상담으로 정확히 안내해 드립니다</h2></div><p>학원은 교육청 인허가와 소방 기준에 따라 필요한 면적과 공사 범위가 달라져, 실제 학원 시공 사례와 상담으로 안내해 드립니다.</p></div>
+      <div class="kw"><span>교육청 인허가 사전 검토</span><span>소방·방염 기준 협의</span><span>강의실 차음·동선 설계</span></div>
+      <div class="cases two" id="a-cases"></div>
+    </div>
+    <div class="box dark">
+      <div class="cta"><div><h2>학원 상담 신청</h2><p>프로젝트 문의에서 문의 유형을 '교육(학원)'으로 골라 남겨 주시면 됩니다.</p></div><a class="pill red">학원 상담 신청하기 →</a></div>
+    </div>
+    <div class="under"><button class="tlink" type="button" data-go="input">오피스 진단으로 바꾸기</button><button class="tlink" type="button" data-go="type">← 공간 다시 고르기</button></div>
+  </section>
+
+</div></div></main>
+
+<!--FOOTER-->
+<footer class="ft"><div class="wrap">
+  <div class="top">
+    <div><a class="logo" href="index.html"><img src="img/logo_white.svg" alt="SPACE 331 DESIGN STUDIO"></a>
+      <div class="call"><small>대표전화</small><a href="tel:02-2283-1331">02-2283-1331</a></div></div>
+    <div class="rt">
+      <a class="pill wline dl" title="실제 홈페이지 제작 때 2027 지명원 PDF를 연결합니다"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>2027 회사소개서(지명원) PDF 다운로드</a>
+      <div class="sns">
+        <a href="https://www.youtube.com/@betterspace331" target="_blank" rel="noopener" aria-label="유튜브" title="유튜브"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg></a>
+        <a href="https://blog.naver.com/space331d" target="_blank" rel="noopener" aria-label="네이버 블로그" title="네이버 블로그"><svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="14" rx="3.5" fill="currentColor"/><path d="M10 17.5l2 3.2 2-3.2z" fill="currentColor"/><text x="12" y="13.9" text-anchor="middle" font-size="7.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">blog</text></svg></a>
+        <a href="https://www.instagram.com/space331_official/" target="_blank" rel="noopener" aria-label="인스타그램" title="인스타그램"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="https://pf.kakao.com/_huTNn/chat" target="_blank" rel="noopener" aria-label="카카오톡 1:1 상담" title="카카오톡 1:1 상담"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5C6.75 3.5 2.5 6.86 2.5 11c0 2.66 1.76 5 4.4 6.33l-.9 3.3c-.08.3.26.54.52.37l3.92-2.6c.5.06 1.02.1 1.56.1 5.25 0 9.5-3.36 9.5-7.5S17.25 3.5 12 3.5z"/><text x="12" y="13.2" text-anchor="middle" font-size="5.4" font-weight="800" font-family="Arial, sans-serif" fill="#141517">TALK</text></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="info">
+    <div class="links"><a>개인정보처리방침</a><a>프로젝트 문의</a></div>
+    <p><span>(주)스페이스삼삼일</span><span>대표 이동열</span><span>사업자등록번호 312-88-00560</span><span>실내건축공사업 등록 송파-22-나-14</span><br>
+    <span>서울시 송파구 법원로11길 11, 문정현대지식산업센터 B동 312호</span><span>T. 02-2283-1331</span><span>E. space331d@naver.com</span></p>
+    <p class="copy">© SPACE331 CO., LTD. All rights reserved.</p>
+  </div>
+</div></footer>
+
+<!-- 휴대폰: 화면을 따라다니는 버튼 2개 -->
+<div class="qbar">
+  <a class="qb ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>프로젝트 문의</a>
+  <a class="qb chk" href="diagnosis.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>3분진단</a>
+</div>
+<!--/FOOTER-->
+
+<script src="common.js?v=20261228a"></script>
+<script>
+(() => {
+  // ===== 진단 기준값 =====
+  // 실제 홈페이지에서는 '진단 관리 시트'(구글 시트)에서 불러와서 직원분이 직접 고칠 수 있게 함
+  const CFG = {
+    endpoint: '', // 상담 신청을 저장할 주소 (구글 앱스 스크립트). 비어 있으면 시안 모드 = 실제로 보내지 않음
+    // 평당 단가 3단계 (12/3 부장님 정리표 v2, 단위: 만 원 / 평, VAT 별도)
+    tiers: [
+      { name: '실용', min: 130, max: 160, desc: '기존 천장·냉난방기 활용, 경량·유리파티션 구획, 표준 조명·바닥재, 기본 탕비실' },
+      { name: '균형', min: 170, max: 220, rec: true, desc: '브랜드 파사드·이미지월, 차음 회의실·임원실, 라인·간접조명, 라운지 제작가구, 기본 설비 이설' },
+      { name: '품격', min: 240, max: 300, desc: '곡선 벽체·바리솔·특수 도장/우드 마감, VIP 접견실·타운홀·쇼룸, 고차음 방음 및 설비 보강' }
+    ],
+    // 면적 계산 기준 (단위: 평) — Claude 초안, 부장님(설계실) 확인 필요
+    space: { person: 1.2, big: 6, small: 3, ceo: 4.5, common: 0.15 },
+    // 평수별 예상 공기 (12/9 부장님 초안 그대로. 경계는 '이상~미만')
+    periods: [
+      { under: 30, build: '약 2~3주', design: '설계·협의 약 1주 별도' },
+      { under: 60, build: '약 3~4주', design: '설계·협의 약 1~2주 별도' },
+      { under: 100, build: '약 4~5주', design: '설계·협의 약 2주 별도' },
+      { under: 200, build: '약 5~7주', design: '설계·협의 약 2~3주 별도' },
+      { under: Infinity, build: '약 8주 이상', design: '설계·협의 기간은 별도 협의' }
+    ],
+    // 진단용 사례 (12/18 부장님 스펙. 금액은 넣지 않음)
+    cases: [
+      { kind: '오피스', name: '(주)모요', area: 180, loc: '서울 서초구', weeks: '약 5주', img: 'img/case_moyo.jpg', url: 'case.html' },
+      { kind: '오피스', name: '(주)셈페르엠', area: 88, loc: '서울 용산구', weeks: '약 6주', img: 'img/case_semperm_entry.jpg' },
+      { kind: '오피스', name: '그린코스(주) 서울사무소', area: 800, loc: '서울 강서구', weeks: '약 8주', img: 'img/case_greencos_room.jpg' },
+      { kind: '오피스', name: '(주)선도소프트', area: 400, loc: '서울 금천구', weeks: '약 9주', img: 'img/case_sundo_gallery.jpg' },
+      { kind: '오피스', name: '예일세무법인', area: 27, loc: '경기 화성시', weeks: '약 4주', img: 'img/case_yeil_office.jpg' },
+      { kind: '학원', name: '윤성해 국어학원', area: 46, loc: '경기 광주시', weeks: '약 5주', img: 'img/case_yoon.jpg' },
+      { kind: '학원', name: '더크레스트 영어학원', area: 75, loc: '경기 성남시', weeks: '약 6주', img: 'img/case_crest.jpg' }
+    ]
+  };
+  const PY = 3.3058; // 1평 = 3.3058㎡
+
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ----- 진단 관리 시트에서 기준값 불러오기 (주소가 있을 때만. 못 불러오면 위 기본값 그대로) -----
+  const okNum = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi;
+  function applyCfg(r) {
+    if (!r || !r.ok) return;
+    const t = r.tiers;
+    if (Array.isArray(t) && t.length && t.length <= 5 && t.every(x => x && x.name && okNum(x.min, 1, 5000) && okNum(x.max, x.min, 5000)))
+      CFG.tiers = t.map(x => ({ name: String(x.name), min: x.min, max: x.max, rec: !!x.rec, desc: String(x.desc || '') }));
+    const s = r.space;
+    if (s && ['person', 'big', 'small', 'ceo'].every(k => okNum(s[k], 0.01, 100)) && okNum(s.common, 0, 1))
+      CFG.space = { person: s.person, big: s.big, small: s.small, ceo: s.ceo, common: s.common };
+    const p = r.periods;
+    if (Array.isArray(p) && p.length && p[p.length - 1].under === null && p.every(x => x && x.build && (x.under === null || okNum(x.under, 1, 100000))))
+      CFG.periods = p.map(x => ({ under: x.under === null ? Infinity : x.under, build: String(x.build), design: String(x.design || '') }));
+    const c = r.cases, url = v => /^https:\/\//.test(v || '') ? v : '';
+    if (Array.isArray(c) && c.some(x => x && x.kind === '오피스' && okNum(x.area, 1, 100000)))
+      CFG.cases = c.filter(x => x && x.name && x.kind).map(x => ({ kind: String(x.kind), name: String(x.name), area: okNum(x.area, 1, 100000) ? x.area : 0, loc: String(x.loc || ''), weeks: String(x.weeks || ''), img: url(x.img), url: url(x.url) }));
+  }
+  const ready = !CFG.endpoint ? Promise.resolve() : Promise.race([
+    fetch(CFG.endpoint + (CFG.endpoint.indexOf('?') < 0 ? '?' : '&') + 'a=config', { cache: 'no-store' }).then(r => r.json()).then(applyCfg).catch(() => {}),
+    new Promise(r => setTimeout(r, 4000))
+  ]);
+  const panels = $$('.panel'), steps = $$('.dg-steps li'), dg = $('#dg');
+  const stepNo = { type: 0, input: 1, academy: 1, result: 2, form: 3, done: 4 };
+  let last = null; // 마지막 진단 결과
+  let unit = 'py';
+
+  // ----- 화면 바꾸기 (휴대폰 '뒤로 가기'를 누르면 앞 단계로) -----
+  function show(step, push = true, scroll = true) {
+    if ((step === 'result' || step === 'form') && !last) step = 'input';
+    panels.forEach(p => p.classList.toggle('on', p.dataset.step === step));
+    const n = stepNo[step];
+    steps.forEach((li, i) => { li.classList.toggle('on', i === n); li.classList.toggle('done', i < n); });
+    if (push) history.pushState({ step }, '', '#' + step);
+    if (scroll) {
+      const top = dg.getBoundingClientRect().top + scrollY - $('.hd').offsetHeight;
+      scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      const h = document.querySelector('.panel.on h2[tabindex]');
+      if (h) setTimeout(() => h.focus({ preventScroll: true }), 50);
+    }
+  }
+  addEventListener('popstate', e => show((e.state && e.state.step) || 'type', false));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+
+  // ----- 숫자 +/− 버튼 -----
+  $$('.stp').forEach(s => {
+    const input = s.querySelector('input');
+    s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const v = Math.max(+input.min || 0, Math.min(+input.max || 9999, (parseInt(input.value, 10) || 0) + +b.dataset.d));
+      input.value = v; input.dispatchEvent(new Event('input'));
+    }));
+  });
+  $('#q-now').addEventListener('input', () => { $('[data-f="now"]').classList.remove('bad'); $('#err-in').classList.remove('show'); });
+  $('#q-area').addEventListener('input', () => { $('[data-f="area"]').classList.remove('bad'); $('#err-in').classList.remove('show'); });
+  $$('.unit button').forEach(b => b.addEventListener('click', () => {
+    unit = b.dataset.u;
+    $$('.unit button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  }));
+
+  // ----- 금액 글자 만들기 (단위: 만 원) -----
+  const round = v => v >= 3000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10;
+  const won = m => { const e = Math.floor(m / 10000), r = m % 10000; return (e ? e + '억' : '') + (r ? (e ? ' ' : '') + r.toLocaleString('ko-KR') + '만' : '') + ' 원'; };
+  const n1 = v => (Math.round(v * 10) / 10).toLocaleString('ko-KR');
+  const num = id => { const v = parseInt($(id).value, 10); return isFinite(v) && v > 0 ? v : 0; };
+
+  // ----- 계산 -----
+  function calc() {
+    const err = $('#err-in');
+    const now = num('#q-now'), add = num('#q-add'), big = num('#q-big'), small = num('#q-small'), ceo = num('#q-ceo');
+    if (now < 1) { $('[data-f="now"]').classList.add('bad'); err.textContent = '지금 인원을 1명 이상 넣어 주세요.'; err.classList.add('show'); $('#q-now').focus(); return; }
+    let typed = parseFloat($('#q-area').value);
+    typed = isFinite(typed) && typed > 0 ? (unit === 'm2' ? typed / PY : typed) : 0;
+    if (typed && (typed < 5 || typed > 5000)) { $('[data-f="area"]').classList.add('bad'); err.textContent = '전용면적은 5평(약 17㎡)부터 5,000평 사이로 넣어 주세요.'; err.classList.add('show'); $('#q-area').focus(); return; }
+
+    const S = CFG.space, people = now + add;
+    const parts = [
+      ['업무 공간 (' + people + '명 × ' + S.person + '평)', people * S.person],
+      ['대회의실 ' + big + '개', big * S.big],
+      ['소회의실 ' + small + '개', small * S.small],
+      ['대표실·임원실 ' + ceo + '개', ceo * S.ceo]
+    ].filter(p => p[1] > 0);
+    const sub = parts.reduce((a, p) => a + p[1], 0);
+    parts.push(['탕비·수납·복도 (위 합계의 ' + Math.round(S.common * 100) + '%)', sub * S.common]);
+    const need = Math.max(1, Math.round(sub * (1 + S.common)));
+    const area = typed ? Math.round(typed) : need;
+
+    last = { now, add, big, small, ceo, typed: typed ? Math.round(typed * 10) / 10 : 0, need, area };
+    last.tiers = CFG.tiers.map(t => ({ name: t.name, rec: t.rec, min: t.min, max: t.max, desc: t.desc, lo: round(area * t.min), hi: round(area * t.max) }));
+    const mid = last.tiers.find(t => t.rec) || last.tiers[Math.floor(last.tiers.length / 2)];
+    last.period = CFG.periods.find(p => area < p.under) || CFG.periods[CFG.periods.length - 1];
+    last.cases = CFG.cases.filter(c => c.kind === '오피스' && c.area > 0).sort((a, b) => Math.abs(Math.log(a.area / area)) - Math.abs(Math.log(b.area / area))).slice(0, 3);
+
+    // 요약 칩
+    $('#r-sum').innerHTML = ['인원 ' + now + '명' + (add ? ' (+' + add + '명 예정)' : ''), '대회의실 ' + big + '개', '소회의실 ' + small + '개', '대표실·임원실 ' + ceo + '개'].concat(typed ? ['전용면적 ' + n1(last.typed) + '평'] : []).map(t => '<span>' + t + '</span>').join('');
+    // 면적
+    $('#r-area-k').textContent = typed ? '입력하신 전용면적 기준' : '우리 회사에 필요한 면적';
+    $('#r-area').innerHTML = '약 ' + area.toLocaleString('ko-KR') + '<i>평</i>';
+    $('#r-m2').textContent = '약 ' + Math.round(area * PY).toLocaleString('ko-KR') + '㎡';
+    const cmp = $('#r-cmp');
+    if (typed) {
+      const r = typed / need;
+      cmp.innerHTML = '인원·회의실 기준 필요 면적은 <b>약 ' + need.toLocaleString('ko-KR') + '평</b>으로, ' + (r < 0.9 ? '입력하신 면적이 <b>조금 좁을 수 있습니다.</b> 배치를 꼼꼼히 맞춰야 합니다.' : r > 1.25 ? '입력하신 면적이 <b>넉넉한 편입니다.</b> 라운지·회의 공간을 더 두실 수 있습니다.' : '입력하신 면적과 <b>잘 맞습니다.</b>');
+      cmp.hidden = false;
+    } else cmp.hidden = true;
+    $('#r-bd').innerHTML = '<li class="t">' + (typed ? '인원 기준 필요 면적 계산' : '면적 계산 내역') + '</li>' + parts.map(p => '<li><span>' + p[0] + '</span><b>' + n1(p[1]) + '평</b></li>').join('');
+    // 공사비
+    $('#r-tiers').innerHTML = last.tiers.map(t => '<div class="tier' + (t.rec ? ' rec' : '') + '"><div><div class="nm">' + esc(t.name) + (t.rec ? '<span class="badge">추천</span>' : '') + '</div><div class="up">평당 ' + t.min + '만~' + t.max + '만 원</div></div><div><div class="price"><span>약 ' + won(t.lo) + '</span> <span>~ ' + won(t.hi) + '</span></div><p class="desc">' + esc(t.desc) + '</p></div></div>').join('');
+    $('#r-calc').textContent = '계산 방법: 면적 ' + area.toLocaleString('ko-KR') + '평 × 평당 단가 (표준 오피스 기준 참고 금액, VAT 별도)';
+    // 공기
+    $('#r-period').innerHTML = '<b>시공 ' + esc(last.period.build) + '</b><span>' + esc(last.period.design) + '</span>';
+    // 사례
+    $('#r-cases').innerHTML = last.cases.map(card).join('');
+    $('#r-big').hidden = area < 200;
+    // 상담 신청서에 붙는 결과
+    $('#f-attach').innerHTML = [['면적', '약 ' + area.toLocaleString('ko-KR') + '평' + (typed ? ' (입력 면적)' : '')], ['인원', now + '명' + (add ? ' +' + add + '명' : '')], ['회의실', '대 ' + big + ' · 소 ' + small], ['대표실·임원실', ceo + '개'], [esc(mid.name) + ' 단계', '약 ' + won(mid.lo) + ' ~ ' + won(mid.hi)], ['예상 공기', '시공 ' + esc(last.period.build)]].map(x => '<li>' + x[0] + '<b>' + x[1] + '</b></li>').join('');
+    show('result');
+  }
+  const card = c => '<a class="cs"' + (c.url ? ' href="' + esc(c.url) + '"' : '') + '><div class="ph">' + (c.img ? '<img loading="lazy" decoding="async" src="' + esc(c.img) + '" alt="' + esc(c.name) + ' 시공 사진">' : '') + '</div><div><h3>' + esc(c.name) + '</h3><p>' + esc(c.loc) + (c.area ? ' · 약 ' + c.area + '평' : '') + (c.weeks ? ' · 공사 ' + esc(c.weeks) : '') + '</p></div></a>';
+  // 학원 사례·관심 단계 버튼 (시트에서 기준값을 불러오면 다시 그림)
+  function renderLists() {
+    $('#a-cases').innerHTML = CFG.cases.filter(c => c.kind === '학원').map(card).join('');
+    const box = $('#f-tiers'), cur = (box.querySelector('input:checked') || {}).value || '상담 후 결정';
+    const names = CFG.tiers.map(t => t.name).concat('상담 후 결정');
+    box.innerHTML = names.map(n => '<label><input type="radio" name="tier" value="' + esc(n) + '"' + (n === cur || (names.indexOf(cur) < 0 && n === '상담 후 결정') ? ' checked' : '') + '><span>' + esc(n) + '</span></label>').join('');
+  }
+  renderLists();
+  ready.then(renderLists);
+  $('#btn-calc').addEventListener('click', () => ready.then(calc));
+  $$('.fields input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ready.then(calc); } }));
+
+  // ----- 상담 신청 -----
+  const form = $('#form');
+  const bad = (k, on) => form.querySelector('[data-req="' + k + '"]').classList.toggle('bad', on);
+  form.addEventListener('input', e => { const f = e.target.closest('.fi'); if (f) f.classList.remove('bad'); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#f-name').value.trim(), tel = $('#f-tel').value.replace(/[^0-9]/g, ''), mail = $('#f-mail').value.trim(), agree = $('#f-agree').checked, agree2 = $('#f-agree2').checked;
+    const telOk = /^0\d{8,10}$/.test(tel), mailOk = !mail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+    bad('name', !name); bad('tel', !telOk); bad('mail', !mailOk); bad('agree', !agree); bad('agree2', !agree2);
+    const first = form.querySelector('.fi.bad input');
+    if (first) { first.focus(); return; }
+    const btn = $('#btn-send'); btn.disabled = true; btn.textContent = '보내는 중…';
+    const data = {
+      종류: '오피스', 회사명: $('#f-co').value.trim(), 담당자: name, 연락처: $('#f-tel').value.trim(), 이메일: mail,
+      공사지역: $('#f-loc').value.trim(), 희망시기: $('#f-when').value, 관심단계: (form.querySelector('[name=tier]:checked') || {}).value || '', 문의내용: $('#f-msg').value.trim(),
+      인원: last.now, 늘어날인원: last.add, 대회의실: last.big, 소회의실: last.small, 대표실: last.ceo, 입력면적_평: last.typed || '', 필요면적_평: last.need, 계산면적_평: last.area,
+      공사비: last.tiers.map(t => t.name + ' ' + won(t.lo) + '~' + won(t.hi)).join(' / '), 예상공기: '시공 ' + last.period.build + (last.period.design ? ' (' + last.period.design + ')' : ''), 동의: '동의함', 국외이전: '동의함', website: $('#f-hp').value
+    };
+    try {
+      if (CFG.endpoint) await fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });
+      $('#demo-note').hidden = !!CFG.endpoint;
+      show('done');
+    } catch (x) {
+      alert('보내기에 실패했습니다. 잠시 뒤 다시 시도하시거나 대표전화 02-2283-1331로 연락 주세요.');
+    } finally { btn.disabled = false; btn.textContent = '상담 신청하기'; }
+  });
+
+  const reset = () => { last = null; $$('.fields input').forEach(i => { i.value = i.id === 'q-now' || i.id === 'q-area' ? '' : (i.id === 'q-add' ? 0 : 1); }); form.reset(); show('type'); };
+  $('#btn-reset').addEventListener('click', reset);
+  $('#btn-again').addEventListener('click', reset);
+
+  // ----- 처음 열 때 -----
+  // 시안 확인용: ?demo=result|form|done|academy (예시 값 25명 +5명, 대 1, 소 1, 대표실 1)
+  const demo = new URLSearchParams(location.search).get('demo');
+  history.replaceState({ step: 'type' }, '', location.pathname + location.search);
+  show('type', false, false);
+  if (demo) {
+    if (demo === 'academy' || demo === 'input') { show(demo, true, false); return; }
+    $('#q-now').value = 25; $('#q-add').value = 5;
+    if (demo === 'area') { $('#q-area').value = 45; }
+    calc();
+    if (demo === 'form' || demo === 'done') show('form', true, false);
+    if (demo === 'done') { $('#demo-note').hidden = false; show('done', true, false); }
+    scrollTo(0, 0);
+  }
+})();
+</script>
+</body></html>
